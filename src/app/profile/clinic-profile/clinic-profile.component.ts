@@ -159,18 +159,7 @@ actRoute.paramMap.subscribe((result)=>{
 
   bookingDays: BookingDay[] = [];
   availableTimes: string[] = [
-    '10:00 ص',
-    '10:30 ص',
-    '11:00 ص',
-    '11:30 ص',
-    '12:00 م',
-    '12:30 م',
-    '01:00 م',
-    '02:00 م',
-    '03:00 م',
-    '04:00 م',
-    '05:00 م',
-    '06:00 م'
+  
   ];
 
   patientForm!: FormGroup;
@@ -193,7 +182,7 @@ actRoute.paramMap.subscribe((result)=>{
       ]],
       phone: ['', [
         Validators.required,
-        Validators.pattern(/^01[0125][0-9]{8}$/)
+        Validators.pattern(/^05\d{8}$/)
       ]],
       age: ['', [
         Validators.required,
@@ -208,17 +197,17 @@ actRoute.paramMap.subscribe((result)=>{
   generateBookingDays(): void {
     const today = new Date();
 
-    this.bookingDays = Array.from({ length: 10 }, (_, index) => {
+    this.bookingDays = Array.from({ length: 30 }, (_, index) => {
       const date = new Date(today);
       date.setDate(today.getDate() + index);
 
       return {
         date,
-        dayName: date.toLocaleDateString('ar-EG', {
+        dayName: date.toLocaleDateString('en-us', {
           weekday: 'long'
         }),
         dayNumber: date.getDate(),
-        monthName: date.toLocaleDateString('ar-EG', {
+        monthName: date.toLocaleDateString('en-us', {
           month: 'short'
         })
       };
@@ -230,15 +219,35 @@ actRoute.paramMap.subscribe((result)=>{
 
     this.selectedDoctor = doctor;
 
+  
+
     // الانتقال لخطوة اختيار الموعد
     this.currentStep = 2;
   }
 
   selectDate(day: BookingDay): void {
     this.selectedDate = day.date;
-    this.selectedTime = null;
-  }
+    var payload={
+      doctorId:this.selectedDoctor?.doctorId,
+      clinicId:this.clinic.id,
+      date:this.formatDateOnly(this.selectedDate)
 
+    }
+
+    console.log(payload);
+    
+    this.clinicProfile.getAvailableTimes(payload).subscribe((result)=>{
+      if(result.isSuccess){
+        this.availableTimes=result.data.map((ele:any)=>ele.substring(0,5))
+      }
+    })
+  }
+ formatDateOnly(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
   selectTime(time: string): void {
     this.selectedTime = time;
   }
@@ -283,14 +292,24 @@ actRoute.paramMap.subscribe((result)=>{
     this.currentStep = 4;
 
     const bookingData = {
-      doctorId: this.selectedDoctor.id,
-      appointmentDate: this.selectedDate,
-      appointmentTime: this.selectedTime,
-      patient: this.patientForm.value
+      doctorId: this.selectedDoctor.doctorId,
+      date: this.formatDateOnly(this.selectedDate),
+      StartAt: this.selectedTime,
+      customerName:this.patientForm.get("fullName")?.value,
+      customerGender:this.patientForm.get("gender")?.value=="male" ?1 :0,
+      customerPhone:this.patientForm.get("phone")?.value,
+      customerAge:this.patientForm.get("age")?.value,
+      notes:this.patientForm.get("notes")?.value,
+      clinicId:this.clinic.id,
+      customerId:parseInt(sessionStorage.getItem("customerId")!)
     };
 
     console.log('Booking data:', bookingData);
-
+    this.clinicProfile.CreateReservation(bookingData).subscribe((result)=>{
+      if(result.isSuccess){
+        location.href=result.data.invoiceURL
+      }
+    })
     // هنا يتم استدعاء Booking Service وإرسال البيانات للـ API
   }
 

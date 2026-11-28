@@ -6,6 +6,7 @@ export interface ClinicDoctorWorktimeDto {
 
 export interface ClinicDoctorDto {
   id?: number;
+  doctorId:number,
   arName: string;
   enName: string;
   imagePath?: string | null;

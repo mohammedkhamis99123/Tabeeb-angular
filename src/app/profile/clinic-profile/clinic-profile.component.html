@@ -187,10 +187,10 @@
         {{ 'CLINIC_PROFILE.HERO.VERIFIED_BADGE' | translate }}
       </div>
 
-      <h1>{{ isArabic ? clinic.arName : (clinic.enName || clinic.arName) }}</h1>
+      <h1>{{ translate.currentLang=="ae" ? clinic.arName : clinic.enName }}</h1>
 
       <p class="hero-description">
-        {{ isArabic ? clinic.arDescription : (clinic.enDescription || clinic.arDescription) }}
+        {{ translate.currentLang=="ae" ? clinic.arDescription : clinic.enDescription  }}
       </p>
 
       <div class="hero-rating">
@@ -203,7 +203,7 @@
 
         <div class="hero-detail">
           <span class="detail-icon">📍</span>
-          <span>{{ isArabic ? clinic.streetArName : (clinic.streetEnName || clinic.streetArName) }}</span>
+          <span>{{ translate.currentLang=="ae" ? clinic.streetArName : clinic.streetEnName  }}</span>
         </div>
 
         <div class="hero-detail">
@@ -426,14 +426,14 @@
 
         <div>
           <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-[#0284C7]/10 text-[#0284C7] mb-2.5">
-            {{ isArabic ? doctor.specializationArName : (doctor.specializationEnName || doctor.specializationArName) }}
+            {{ translate.currentLang=="ae" ? doctor.specializationArName :doctor.specializationEnName }}
           </span>
 
           <h3
             [title]="isArabic ? doctor.arName : (doctor.enName || doctor.arName)"
             class="text-lg font-extrabold text-slate-900 truncate group-hover:text-[#0284C7] transition-colors"
           >
-            {{ isArabic ? doctor.arName : (doctor.enName || doctor.arName) }}
+            {{ translate.currentLang=="ae" ? doctor.arName : doctor.enName  }}
           </h3>
         </div>
 
@@ -603,15 +603,15 @@
 
               <div
                 class="booking-doctor"
-                [class.selected]="selectedDoctor?.id === doctor.id"
+                [class.selected]="selectedDoctor?.doctorId === doctor.doctorId"
                 (click)="selectDoctor(doctor)"
               >
 
                 <img [src]="doctor.imagePath" [alt]="isArabic ? doctor.arName : (doctor.enName || doctor.arName)" />
 
                 <div class="booking-doctor-info">
-                  <strong>{{ isArabic ? doctor.arName : (doctor.enName || doctor.arName) }}</strong>
-                  <span>{{ isArabic ? doctor.specializationArName : (doctor.specializationEnName || doctor.specializationArName) }}</span>
+                <strong>{{ translate.currentLang=="ae" ? doctor?.arName :doctor?.enName }}</strong>
+                <span>{{ translate.currentLang=="ae" ? doctor?.specializationArName : doctor?.specializationEnName  }}</span>
 
                   <div class="doctor-rating">
                     <span>★</span>
@@ -666,8 +666,8 @@
               <img [src]="selectedDoctor.imagePath" [alt]="isArabic ? selectedDoctor.arName : (selectedDoctor.enName || selectedDoctor.arName)" />
 
               <div>
-                <strong>{{ isArabic ? selectedDoctor.arName : (selectedDoctor.enName || selectedDoctor.arName) }}</strong>
-                <span>{{ isArabic ? selectedDoctor.specializationArName : (selectedDoctor.specializationEnName || selectedDoctor.specializationArName) }}</span>
+                <strong>{{ translate.currentLang=="ae" ? selectedDoctor.arName :selectedDoctor.enName }}</strong>
+                <span>{{ translate.currentLang=="ae" ? selectedDoctor.specializationArName : selectedDoctor.specializationEnName  }}</span>
               </div>
 
               <strong class="summary-price">
@@ -773,7 +773,7 @@
 
             <div>
               <span>{{ 'CLINIC_PROFILE.BOOKING.SUMMARY_DATE' | translate }}</span>
-              <strong>{{ selectedDate | date:'fullDate':'':(isArabic ? 'ar-EG' : 'en-US') }}</strong>
+              <strong>{{ selectedDate | date:'fullDate'}}</strong>
             </div>
 
             <div>
@@ -921,7 +921,7 @@
 
             <div>
               <span>{{ 'CLINIC_PROFILE.BOOKING.SUCCESS_DATE' | translate }}</span>
-              <strong>{{ selectedDate | date:'fullDate':'':(isArabic ? 'ar-EG' : 'en-US') }}</strong>
+              <strong>{{ selectedDate | date:'fullDate' }}</strong>
             </div>
 
             <div>
@@ -945,10 +945,12 @@
             </div>
 
           </div>
+          <h2 class="text-danger">
 
-          <button class="btn-primary" (click)="resetBooking()">
-            {{ 'CLINIC_PROFILE.BOOKING.BOOK_NEW' | translate }}
-          </button>
+             {{"redirect"|translate}}
+          </h2>
+  
+        
 
         </div>
 
@@ -1056,7 +1058,7 @@
 
           <div class="offer-doctor-box">
             <span>{{ 'CLINIC_PROFILE.OFFERS.DOCTOR_LABEL' | translate }}</span>
-            <strong>{{ isArabic ? offer.doctorArName : (offer.doctorEnName || offer.doctorArName) }}</strong>
+            <strong>{{ translate.currentLang=="ae" ? offer.doctorArName : offer.doctorEnName  }}</strong>
           </div>
 
           <div class="offer-dates">

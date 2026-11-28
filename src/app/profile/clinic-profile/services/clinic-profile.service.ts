@@ -19,4 +19,14 @@ export class ClinicProfileService {
     // return this.http.get<ClinicProfileDto>(`${this.baseUrl}/${id}`);
     return this.http.get<ClinicProfileDto>(`${this.apiUrl}/${id}`);
   }
+
+  getAvailableTimes(payload:any){
+        return this.http.post<any>(`${environment.ServerUrl}/Profile/GetAvailableTimes`,payload);
+
+  }
+
+  CreateReservation(payload:any){
+            return this.http.post<any>(`${environment.ServerUrl}/Profile/CreateReservation`,payload);
+
+  }
 }

@@ -296,7 +296,6 @@
   "combine": "combine Letters, numbers and Symbols",
   "newPAssword": "New Password",
   "confirmNewPassword": "Confirm New Password",
-  
   "CLINIC_PROFILE": {
     "NAV": {
       "ABOUT": "About",
@@ -350,7 +349,7 @@
       "MINUTES": "min",
       "JOIN_DATE_LABEL": "Join Date",
       "CONSULTATION_FEE_LABEL": "Consultation Fee",
-      "CURRENCY": "EGP",
+      "CURRENCY": "SAR",
       "BOOK_NOW": "Book Now"
     },
     "BOOKING": {
@@ -361,7 +360,7 @@
       "STEP_2": "Select Time",
       "STEP_3": "Patient Info",
       "STEP_4": "Confirm Booking",
-      "CURRENCY_SHORT": "EGP",
+      "CURRENCY_SHORT": "SAR",
       "STEP1_TITLE": "Choose the right doctor for you",
       "STEP1_SUBTITLE": "Select the doctor you want to book an appointment with.",
       "NEXT_TO_TIME": "Next: Select Time",
@@ -451,8 +450,7 @@
       "IMAGE_ALT": "Clinic photo"
     },
     "FLOATING_BOOK": "Book Now"
-  
-},
+  },
   "LANDING": {
     "BRAND_NAME": "Tabeeb",
     "LOGO_ALT": "Tabeeb Logo",
@@ -628,9 +626,8 @@
       "TO": "to",
       "NO_WORKTIMES": "No working hours registered for this doctor in this clinic currently.",
       "CLOSE_BTN": "Close"
-    
-  }
-},
+    }
+  },
   "ERRORS": {
     "FORBIDDEN": {
       "BADGE": "Error 403 • Access Restricted",
@@ -703,5 +700,6 @@
     }
   },
   "sendLink": "Send Recovery Link",
-  "UpdatePassword": "Update Password"
+  "UpdatePassword": "Update Password",
+  "redirect": "Now We Will Reditrect To Payment Page"
 }

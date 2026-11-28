@@ -2,7 +2,6 @@
   "404": "أربعة مائة وأربعة",
   "500": "خمسة مائة",
   "503": "خمسة مائة وثلاثة",
-  
   "CLINIC_PROFILE": {
     "NAV": {
       "ABOUT": "عن العيادة",
@@ -56,7 +55,7 @@
       "MINUTES": "دقيقة",
       "JOIN_DATE_LABEL": "تاريخ الانضمام",
       "CONSULTATION_FEE_LABEL": "سعر الكشف",
-      "CURRENCY": "جنيه",
+      "CURRENCY": "ريال",
       "BOOK_NOW": "احجز الآن"
     },
     "BOOKING": {
@@ -67,7 +66,7 @@
       "STEP_2": "اختيار الموعد",
       "STEP_3": "بيانات المريض",
       "STEP_4": "تأكيد الحجز",
-      "CURRENCY_SHORT": "جنيه",
+      "CURRENCY_SHORT": "ريال",
       "STEP1_TITLE": "اختر الطبيب المناسب لك",
       "STEP1_SUBTITLE": "حدد الطبيب الذي ترغب في حجز موعد معه.",
       "NEXT_TO_TIME": "التالي: اختيار الموعد",
@@ -89,7 +88,7 @@
       "FULL_NAME_REQUIRED": "الاسم مطلوب.",
       "FULL_NAME_MIN": "يجب أن يكون الاسم 3 أحرف على الأقل.",
       "PHONE_LABEL": "رقم الهاتف",
-      "PHONE_PLACEHOLDER": "01xxxxxxxxx",
+      "PHONE_PLACEHOLDER": "05xxxxxxxxx",
       "PHONE_INVALID": "أدخل رقم هاتف مصري صحيح.",
       "AGE_LABEL": "العمر",
       "AGE_PLACEHOLDER": "العمر",
@@ -157,8 +156,7 @@
       "IMAGE_ALT": "صورة العيادة"
     },
     "FLOATING_BOOK": "احجز موعدك"
-  
-},
+  },
   "LANDING": {
     "BRAND_NAME": "Tabeeb",
     "LOGO_ALT": "شعار منصة طبيب",
@@ -335,8 +333,7 @@
       "NO_WORKTIMES": "لا توجد مواعيد عمل مسجلة لهذا الطبيب في هذه العيادة حالياً.",
       "CLOSE_BTN": "إغلاق"
     }
-  
-},
+  },
   "AUTH": {
     "SIGNUP": {
       "BRAND_NAME": "Tabeeb",
@@ -703,5 +700,6 @@
   "newPAssword": " كلمة المرور الجديدة",
   "confirmNewPassword": " تأكيد كلمة المرور الجديدة",
   "sendLink": "ارسال رابط الاستعادة",
-  "UpdatePassword": "حفظ كلمة المرور الجديدة"
+  "UpdatePassword": "حفظ كلمة المرور الجديدة",
+  "redirect": "يرجى الانتظار سوف يتم توجيهك لصفحة الدفع"
 }
