@@ -8,10 +8,11 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { FullCalendarModule } from '@fullcalendar/angular';
 import { ReservationsComponent } from './reservations/reservations.component';
 import { TranslateModule } from '@ngx-translate/core';
+import { PaymentCallbackComponent } from './payment-callback/payment-callback.component';
 
 
 @NgModule({
-  declarations: [TabeebProfileComponent,ClinicProfileComponent,ReservationsComponent],
+  declarations: [TabeebProfileComponent,ClinicProfileComponent,ReservationsComponent,PaymentCallbackComponent],
   imports: [
     CommonModule,
     ProfileRoutingModule,

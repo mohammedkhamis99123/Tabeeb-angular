@@ -19,7 +19,7 @@ const routes: Routes = [
   path:"Index",
   component:ClinicDashboardComponent,
   canActivate: [authGuard],
-    data: { roles: ['Admin'] }
+    data: { roles: ['Admin','Doctor'] }
 },
   {
     path:"Doctors",
@@ -44,7 +44,7 @@ const routes: Routes = [
     path:"Customers",
     component:CustomersComponent,
       canActivate: [authGuard],
-    data: { roles: ['Admin'] }
+    data: { roles: ['Admin','Doctor'] }
   },
   {
     path:"Permissions",
