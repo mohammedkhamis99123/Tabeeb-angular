@@ -1,29 +1,27 @@
-
 import {
   Component,
-  ViewChild,
-  OnInit
+  EventEmitter,
+  OnInit,
+  Output,
+  ViewChild
 } from '@angular/core';
-
 import {
   CalendarOptions,
-  EventContentArg,
   EventClickArg,
+  EventContentArg,
   EventInput
 } from '@fullcalendar/core';
-
 import { FullCalendarComponent } from '@fullcalendar/angular';
-
 import timeGridPlugin from '@fullcalendar/timegrid';
 import interactionPlugin from '@fullcalendar/interaction';
 
-type AppointmentStatus =
+export type AppointmentStatus =
   | 'confirmed'
   | 'pending'
   | 'completed'
   | 'cancelled';
 
-interface Appointment {
+export interface Appointment {
   id: number;
   startTime: string;
   patientName: string;
@@ -35,7 +33,7 @@ interface Appointment {
   notes?: string;
 }
 
-interface Doctor {
+export interface Doctor {
   id: number;
   name: string;
   specialization: string;
@@ -46,28 +44,34 @@ interface Doctor {
   bookedSlots: Appointment[];
 }
 
+export interface AvailableSlotPayload {
+  doctor: Doctor;
+  date: string;
+  startTime: string;
+}
+
 @Component({
   selector: 'app-appointments',
   templateUrl: './reservations.component.html',
   styleUrls: ['./reservations.component.css']
 })
 export class ReservationsComponent implements OnInit {
+  @ViewChild('calendar') calendarComponent?: FullCalendarComponent;
 
-  @ViewChild('calendar')
-  calendarComponent!: FullCalendarComponent;
+  @Output() newBookingClick = new EventEmitter<Doctor>();
+  @Output() slotAvailableClick = new EventEmitter<AvailableSlotPayload>();
 
-  selectedDoctor!: Doctor;
+  readonly fallbackAvatar = 'assets/images/default-user.png';
 
   doctors: Doctor[] = [
     {
       id: 1,
       name: 'د. أحمد محمد',
-      specialization: 'أخصائي باطنة',
+      specialization: 'أخصائي باطنة وجهاز هضمي',
       image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb',
       startTime: '09:00',
       endTime: '15:00',
       sessionDuration: 30,
-
       bookedSlots: [
         {
           id: 1,
@@ -78,7 +82,7 @@ export class ReservationsComponent implements OnInit {
           serviceName: 'كشف باطنة',
           status: 'confirmed',
           price: 300,
-          notes: 'متابعة دورية'
+          notes: 'متابعة دورية للتحاليل'
         },
         {
           id: 2,
@@ -100,16 +104,14 @@ export class ReservationsComponent implements OnInit {
         }
       ]
     },
-
     {
       id: 2,
       name: 'د. سارة محمود',
-      specialization: 'أخصائية أطفال',
+      specialization: 'أخصائية طب الأطفال وحديثي الولادة',
       image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb',
       startTime: '10:00',
       endTime: '16:00',
       sessionDuration: 45,
-
       bookedSlots: [
         {
           id: 4,
@@ -131,16 +133,14 @@ export class ReservationsComponent implements OnInit {
         }
       ]
     },
-
     {
       id: 3,
       name: 'د. محمود علي',
-      specialization: 'أخصائي عظام',
+      specialization: 'أخصائي جراحة العظام والمفاصل',
       image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb',
       startTime: '08:00',
       endTime: '14:00',
       sessionDuration: 60,
-
       bookedSlots: [
         {
           id: 6,
@@ -155,420 +155,257 @@ export class ReservationsComponent implements OnInit {
     }
   ];
 
-  appointments: EventInput[] = [];
-
+  selectedDoctor!: Doctor;
   selectedAppointment: Appointment | null = null;
-
   isDetailsModalOpen = false;
 
-  today = new Date();
-
-calendarOptions: CalendarOptions = {
-  plugins: [
-    timeGridPlugin,
-    interactionPlugin
-  ],
-
-  initialView: 'timeGridDay',
-  initialDate: new Date(),
-
-  locale: 'ar',
-  direction: 'rtl',
-
-  headerToolbar: {
-    left: 'prev,next today',
-    center: 'title',
-    right: ''
-  },
-
-  allDaySlot: false,
-  nowIndicator: true,
-
-  height: 'auto',
-  expandRows: true,
-
-  slotMinTime: '09:00:00',
-  slotMaxTime: '15:00:00',
-
-  slotDuration: '00:30:00',
-  snapDuration: '00:30:00',
-  slotLabelInterval: '00:30:00',
-
-  eventDisplay: 'block',
-  displayEventTime: false,
-
-  eventOverlap: false,
-  slotEventOverlap: false,
-
-  events: [],
-
-  eventContent: (arg) => this.renderEvent(arg),
-
-  eventClick: (info) => this.openBookingDetails(info)
-};
-
-ngOnInit(): void {
-
-  this.selectedDoctor = this.doctors[0];
-
-  this.calendarOptions = {
-    ...this.calendarOptions,
-
-    slotMinTime: `${this.selectedDoctor.startTime}:00`,
-
-    slotMaxTime: `${this.selectedDoctor.endTime}:00`,
-
-    slotDuration: this.formatDuration(
-      this.selectedDoctor.sessionDuration
-    ),
-
-    snapDuration: this.formatDuration(
-      this.selectedDoctor.sessionDuration
-    ),
-
-    slotLabelInterval: this.formatDuration(
-      this.selectedDoctor.sessionDuration
-    ),
-
-    events: this.generateAppointments()
-  };
-}
-
-  // ==============================
-  // Doctor Selection
-  // ==============================
-
- selectDoctor(doctor: Doctor): void {
-
-  this.selectedDoctor = doctor;
-
-  const duration = this.formatDuration(
-    doctor.sessionDuration
-  );
-
-  // Update working hours and session duration
-  this.calendarOptions = {
-    ...this.calendarOptions,
-
-    slotMinTime: `${doctor.startTime}:00`,
-    slotMaxTime: `${doctor.endTime}:00`,
-
-    slotDuration: duration,
-    snapDuration: duration,
-    slotLabelInterval: duration,
-
-    events: this.generateAppointments()
+  calendarOptions: CalendarOptions = {
+    plugins: [timeGridPlugin, interactionPlugin],
+    initialView: 'timeGridDay',
+    initialDate: new Date(),
+    locale: 'ar',
+    direction: 'rtl',
+    headerToolbar: {
+      left: 'prev,next today',
+      center: 'title',
+      right: ''
+    },
+    buttonText: {
+      today: 'اليوم'
+    },
+    allDaySlot: false,
+    nowIndicator: true,
+    height: 'auto',
+    expandRows: true,
+    slotMinTime: '09:00:00',
+    slotMaxTime: '15:00:00',
+    slotDuration: '00:30:00',
+    snapDuration: '00:30:00',
+    slotLabelInterval: '00:30:00',
+    eventDisplay: 'block',
+    displayEventTime: false,
+    eventOverlap: false,
+    slotEventOverlap: false,
+    events: [],
+    eventContent: (arg) => this.renderEvent(arg),
+    eventClick: (info) => this.handleEventClick(info)
   };
 
-  // Close old popup
-  this.closeBookingDetails();
-}
-
-  // ==============================
-  // Generate Appointments
-  // ==============================
-
-generateAppointments(): EventInput[] {
-
-  if (!this.selectedDoctor) {
-    return [];
+  ngOnInit(): void {
+    if (this.doctors.length > 0) {
+      this.applyDoctorSchedule(this.doctors[0]);
+    }
   }
 
-  const doctor = this.selectedDoctor;
+  selectDoctor(doctor: Doctor): void {
+    if (this.selectedDoctor?.id === doctor.id) {
+      return;
+    }
+    this.closeBookingDetails();
+    this.applyDoctorSchedule(doctor);
+  }
 
-  const slots = this.generateTimeSlots(
-    doctor.startTime,
-    doctor.endTime,
-    doctor.sessionDuration
-  );
+  onNewBookingClick(): void {
+    this.newBookingClick.emit(this.selectedDoctor);
+  }
 
-  const currentDate = this.formatDate(new Date());
+  private applyDoctorSchedule(doctor: Doctor): void {
+    this.selectedDoctor = doctor;
+    const duration = this.formatDuration(doctor.sessionDuration);
 
-  const events: EventInput[] = [];
+    this.calendarOptions = {
+      ...this.calendarOptions,
+      slotMinTime: `${doctor.startTime}:00`,
+      slotMaxTime: `${doctor.endTime}:00`,
+      slotDuration: duration,
+      snapDuration: duration,
+      slotLabelInterval: duration,
+      events: this.generateAppointments()
+    };
+  }
 
-  slots.forEach((slot, index) => {
-
-    const appointment = doctor.bookedSlots.find(
-      x => x.startTime === slot
-    );
-
-    const startDate = `${currentDate}T${slot}:00`;
-
-    const endDate = this.addMinutes(
-      startDate,
-      doctor.sessionDuration
-    );
-
-    if (appointment) {
-
-      events.push({
-        id: `appointment-${appointment.id}`,
-
-        title: appointment.patientName,
-
-        start: startDate,
-        end: endDate,
-
-        classNames: [
-          `event-${appointment.status}`
-        ],
-
-        extendedProps: {
-          type: 'appointment',
-          appointment: appointment
-        }
-      });
-
-    } else {
-
-      events.push({
-        id: `available-${doctor.id}-${index}`,
-
-        title: 'متاح',
-
-        start: startDate,
-        end: endDate,
-
-        classNames: [
-          'event-available'
-        ],
-
-        extendedProps: {
-          type: 'available',
-          startTime: slot
-        }
-      });
-
+  generateAppointments(): EventInput[] {
+    if (!this.selectedDoctor) {
+      return [];
     }
 
-  });
+    const doctor = this.selectedDoctor;
+    const slots = this.generateTimeSlots(
+      doctor.startTime,
+      doctor.endTime,
+      doctor.sessionDuration
+    );
+    const currentDate = this.formatDate(new Date());
 
-  return events;
-}
+    return slots.map((slot, index) => {
+      const appointment = doctor.bookedSlots.find((x) => x.startTime === slot);
+      const startDate = `${currentDate}T${slot}:00`;
+      const endDate = this.addMinutes(startDate, doctor.sessionDuration);
 
-  // ==============================
-  // Generate Time Slots
-  // ==============================
+      if (appointment) {
+        return {
+          id: `appointment-${appointment.id}`,
+          title: appointment.patientName,
+          start: startDate,
+          end: endDate,
+          classNames: [`event-${appointment.status}`],
+          extendedProps: {
+            type: 'appointment',
+            appointment
+          }
+        };
+      }
 
-  generateTimeSlots(
-    startTime: string,
-    endTime: string,
-    duration: number
-  ): string[] {
+      return {
+        id: `available-${doctor.id}-${index}`,
+        title: 'متاح',
+        start: startDate,
+        end: endDate,
+        classNames: ['event-available'],
+        extendedProps: {
+          type: 'available',
+          startTime: slot,
+          date: currentDate
+        }
+      };
+    });
+  }
 
+  generateTimeSlots(startTime: string, endTime: string, duration: number): string[] {
     const slots: string[] = [];
-
     const start = this.convertTimeToMinutes(startTime);
-
     const end = this.convertTimeToMinutes(endTime);
 
-    for (
-      let current = start;
-      current + duration <= end;
-      current += duration
-    ) {
-
+    for (let current = start; current + duration <= end; current += duration) {
       const hours = Math.floor(current / 60);
-
       const minutes = current % 60;
-
-      const time =
-        `${String(hours).padStart(2, '0')}:` +
-        `${String(minutes).padStart(2, '0')}`;
-
-      slots.push(time);
+      slots.push(
+        `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`
+      );
     }
 
     return slots;
   }
 
-  // ==============================
-  // Render Calendar Event
-  // ==============================
-
   renderEvent(info: EventContentArg): { domNodes: HTMLElement[] } {
-
     const props = info.event.extendedProps;
-
     const card = document.createElement('div');
-
     card.className = 'appointment-card';
 
     if (props['type'] === 'available') {
-
-      const title = document.createElement('div');
-
-      title.className = 'appointment-available-title';
-
-      title.textContent = '● موعد متاح';
+      const badge = document.createElement('div');
+      badge.className = 'available-badge';
+      badge.textContent = '● متاح للحجز';
 
       const time = document.createElement('div');
+      time.className = 'available-time';
+      time.textContent = info.event.start ? this.formatTime(info.event.start) : '';
 
-      time.className = 'appointment-service';
-
-      time.textContent = info.event.start
-        ? this.formatTime(info.event.start)
-        : '';
-
-      card.appendChild(title);
-
+      card.appendChild(badge);
       card.appendChild(time);
-
-      return {
-        domNodes: [card]
-      };
+      return { domNodes: [card] };
     }
 
-    const appointment = props['appointment'] as Appointment;
-
+    const appointment = props['appointment'] as Appointment | undefined;
     if (!appointment) {
-      return {
-        domNodes: [card]
-      };
+      return { domNodes: [card] };
     }
 
-    // Patient information
-    const patientTop = document.createElement('div');
+    const topRow = document.createElement('div');
+    topRow.className = 'patient-card-top';
 
-    patientTop.className = 'patient-card-top';
-
-    // Patient image
     const avatar = document.createElement('img');
-
     avatar.className = 'patient-avatar';
+    avatar.src = appointment.patientImage || this.fallbackAvatar;
+    avatar.alt = appointment.patientName;
+ 
+    const infoCol = document.createElement('div');
+    infoCol.className = 'patient-card-meta';
 
-    avatar.src =
-      appointment.patientImage ||
-      'assets/images/default-user.png';
-
-    avatar.alt = 'Patient';
-
-
-
-    // Patient name
     const name = document.createElement('div');
-
     name.className = 'patient-name';
-
     name.textContent = appointment.patientName;
 
-    patientTop.appendChild(avatar);
-
-    patientTop.appendChild(name);
-
-    // Service
     const service = document.createElement('div');
-
     service.className = 'appointment-service';
-
     service.textContent = appointment.serviceName;
 
-    // Status
-    const status = document.createElement('div');
+    infoCol.appendChild(name);
+    infoCol.appendChild(service);
+    topRow.appendChild(avatar);
+    topRow.appendChild(infoCol);
 
-    status.className = 'appointment-status-badge';
+    const footerRow = document.createElement('div');
+    footerRow.className = 'appointment-card-footer';
 
-    status.textContent = this.getStatusName(
-      appointment.status
-    );
-
-    // Time
-    const time = document.createElement('div');
-
+    const time = document.createElement('span');
     time.className = 'appointment-time';
-
     time.textContent = appointment.startTime;
 
-    card.appendChild(patientTop);
+    const status = document.createElement('span');
+    status.className = 'appointment-status-badge';
+    status.textContent = this.getStatusName(appointment.status);
 
-    card.appendChild(service);
+    footerRow.appendChild(time);
+    footerRow.appendChild(status);
 
-    card.appendChild(status);
+    card.appendChild(topRow);
+    card.appendChild(footerRow);
 
-    card.appendChild(time);
-
-    return {
-      domNodes: [card]
-    };
+    return { domNodes: [card] };
   }
 
-  // ==============================
-  // Booking Details Modal
-  // ==============================
-
-  openBookingDetails(info: EventClickArg): void {
-
+  handleEventClick(info: EventClickArg): void {
     const props = info.event.extendedProps;
 
     if (props['type'] === 'available') {
-
-      // يمكنك لاحقاً فتح Modal إنشاء حجز جديد هنا
+      this.slotAvailableClick.emit({
+        doctor: this.selectedDoctor,
+        date: props['date'] as string,
+        startTime: props['startTime'] as string
+      });
       return;
     }
 
-    this.selectedAppointment =
-      props['appointment'] as Appointment;
-
-    this.isDetailsModalOpen = true;
+    this.selectedAppointment = (props['appointment'] as Appointment) || null;
+    this.isDetailsModalOpen = Boolean(this.selectedAppointment);
   }
 
   closeBookingDetails(): void {
-
     this.isDetailsModalOpen = false;
-
     this.selectedAppointment = null;
   }
 
-  // ==============================
-  // Status Helpers
-  // ==============================
+
 
   getStatusName(status: AppointmentStatus): string {
-
     const statuses: Record<AppointmentStatus, string> = {
       confirmed: 'مؤكد',
       pending: 'قيد الانتظار',
       completed: 'مكتمل',
       cancelled: 'ملغي'
     };
-
     return statuses[status];
   }
 
   getStatusClass(status: AppointmentStatus): string {
-
     return `status-${status}`;
   }
 
-  // ==============================
-  // Date / Time Helpers
-  // ==============================
-
-  convertTimeToMinutes(time: string): number {
-
+  private convertTimeToMinutes(time: string): number {
     const [hours, minutes] = time.split(':').map(Number);
-
     return hours * 60 + minutes;
   }
 
-  formatDuration(minutes: number): string {
-
+  private formatDuration(minutes: number): string {
     const hours = Math.floor(minutes / 60);
-
     const remainingMinutes = minutes % 60;
-
-    return (
-      `${String(hours).padStart(2, '0')}:` +
-      `${String(remainingMinutes).padStart(2, '0')}:00`
-    );
+    return `${String(hours).padStart(2, '0')}:${String(remainingMinutes).padStart(2, '0')}:00`;
   }
 
-  addMinutes(dateTime: string, minutes: number): string {
-
+  private addMinutes(dateTime: string, minutes: number): string {
     const date = new Date(dateTime);
-
     date.setMinutes(date.getMinutes() + minutes);
-
     return (
       `${this.formatDate(date)}T` +
       `${String(date.getHours()).padStart(2, '0')}:` +
@@ -576,40 +413,42 @@ generateAppointments(): EventInput[] {
     );
   }
 
-  formatDate(date: Date): string {
-
+  private formatDate(date: Date): string {
     const year = date.getFullYear();
-
     const month = String(date.getMonth() + 1).padStart(2, '0');
-
     const day = String(date.getDate()).padStart(2, '0');
-
     return `${year}-${month}-${day}`;
   }
 
-  formatTime(date: Date): string {
-
+  private formatTime(date: Date): string {
     return (
       `${String(date.getHours()).padStart(2, '0')}:` +
       `${String(date.getMinutes()).padStart(2, '0')}`
     );
   }
-get totalCount(): number {
-  return this.selectedDoctor?.bookedSlots?.length ?? 0;
-}
 
-get confirmedCount(): number {
-  return this.selectedDoctor?.bookedSlots
-    ?.filter(x => x.status === 'confirmed').length ?? 0;
-}
+  get totalCount(): number {
+    return this.selectedDoctor?.bookedSlots?.length ?? 0;
+  }
 
-get pendingCount(): number {
-  return this.selectedDoctor?.bookedSlots
-    ?.filter(x => x.status === 'pending').length ?? 0;
-}
+  get confirmedCount(): number {
+    return (
+      this.selectedDoctor?.bookedSlots?.filter((x) => x.status === 'confirmed')
+        .length ?? 0
+    );
+  }
 
-get completedCount(): number {
-  return this.selectedDoctor?.bookedSlots
-    ?.filter(x => x.status === 'completed').length ?? 0;
-}
+  get pendingCount(): number {
+    return (
+      this.selectedDoctor?.bookedSlots?.filter((x) => x.status === 'pending')
+        .length ?? 0
+    );
+  }
+
+  get completedCount(): number {
+    return (
+      this.selectedDoctor?.bookedSlots?.filter((x) => x.status === 'completed')
+        .length ?? 0
+    );
+  }
 }

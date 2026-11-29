@@ -1,251 +1,205 @@
-
 <div class="appointments-page" dir="rtl">
-
   <!-- Page Header -->
-  <div class="page-header">
-    <div>
-      <h2>إدارة المواعيد</h2>
-      <p>متابعة وتنظيم مواعيد الأطباء والحجوزات اليومية</p>
+  <header class="page-header">
+    <div class="page-header-content">
+      <span class="eyebrow-tag">العيادة الخارجية</span>
+      <h2>إدارة المواعيد والحجوزات</h2>
+      <p>متابعة جداول الأطباء اليومية، حالة الحجوزات، والفترات المتاحة بوضوح</p>
     </div>
 
-    <button class="btn-primary" type="button">
+    <button
+      class="btn-primary"
+      type="button"
+      (click)="onNewBookingClick()">
       <i class="bi bi-plus-lg"></i>
-      حجز موعد جديد
+      <span>حجز موعد جديد</span>
     </button>
-  </div>
+  </header>
 
-  <!-- Statistics -->
-<div class="stats-grid">
-
-    <div class="stat-card">
+  <!-- Statistics Grid -->
+  <section class="stats-grid" aria-label="إحصائيات المواعيد">
+    <article class="stat-card">
       <div class="stat-icon blue">
         <i class="fa-solid fa-calendar-check"></i>
       </div>
-      <div>
+      <div class="stat-content">
         <span>إجمالي الحجوزات</span>
-        <h3>{{ totalCount}}</h3>
+        <h3>{{ totalCount }}</h3>
       </div>
-    </div>
+    </article>
 
-    <div class="stat-card">
+    <article class="stat-card">
       <div class="stat-icon green">
         <i class="fa-solid fa-circle-check"></i>
       </div>
-      <div>
+      <div class="stat-content">
         <span>الحجوزات المؤكدة</span>
-        <h3>
-          {{
-            confirmedCount
-          }}
-        </h3>
+        <h3>{{ confirmedCount }}</h3>
       </div>
-    </div>
+    </article>
 
-    <div class="stat-card">
+    <article class="stat-card">
       <div class="stat-icon orange">
         <i class="fa-solid fa-clock-rotate-left"></i>
       </div>
-      <div>
+      <div class="stat-content">
         <span>قيد الانتظار</span>
-        <h3>
-          {{
-            pendingCount
-          }}
-        </h3>
+        <h3>{{ pendingCount }}</h3>
       </div>
-    </div>
+    </article>
 
-    <div class="stat-card">
+    <article class="stat-card">
       <div class="stat-icon purple">
         <i class="fa-solid fa-hourglass-half"></i>
       </div>
-      <div>
+      <div class="stat-content">
         <span>مدة الجلسة</span>
-        <h3>{{ selectedDoctor?.sessionDuration }} دقيقة</h3>
+        <h3>{{ selectedDoctor?.sessionDuration ?? 0 }} <span>دقيقة</span></h3>
       </div>
-    </div>
+    </article>
+  </section>
 
-  </div>
-
-  <!-- Doctors Section -->
-  <div class="main-card">
-
+  <!-- Main Schedule Workspace -->
+  <main class="main-card">
     <div class="section-header">
       <div>
-        <h3>الأطباء</h3>
-        <p>اختر الطبيب لعرض جدول مواعيده</p>
+        <h3>اختيار الطبيب</h3>
+        <p>اختر الطبيب لعرض ساعات العمل وجدول المواعيد الخاص به</p>
       </div>
+      <span class="doctors-count">{{ doctors.length }} أطباء متاحون</span>
     </div>
 
     <!-- Doctor Tabs -->
-    <div class="doctor-tabs">
-
+    <div class="doctor-tabs" role="tablist" aria-label="قائمة الأطباء">
       <button
         type="button"
+        role="tab"
         *ngFor="let doctor of doctors"
         class="doctor-tab"
         [class.active]="selectedDoctor?.id === doctor.id"
+        [attr.aria-selected]="selectedDoctor?.id === doctor.id"
         (click)="selectDoctor(doctor)">
-
         <img
           [src]="doctor.image"
           [alt]="doctor.name"
->
+           />
+
         <div class="doctor-tab-info">
           <strong>{{ doctor.name }}</strong>
           <small>{{ doctor.specialization }}</small>
         </div>
 
-        <i
-          class="bi bi-check-circle-fill selected-icon"
-          *ngIf="selectedDoctor?.id === doctor.id">
-        </i>
-
+        <span class="doctor-bookings-pill">
+          {{ doctor.bookedSlots.length }} حجز
+        </span>
       </button>
-
     </div>
 
-    <!-- Selected Doctor Information -->
+    <!-- Selected Doctor Banner -->
     <div class="selected-doctor-info" *ngIf="selectedDoctor">
-
       <div class="selected-doctor-profile">
-
         <img
           [src]="selectedDoctor.image"
           [alt]="selectedDoctor.name"
-          >
-
+           />
         <div>
           <h4>{{ selectedDoctor.name }}</h4>
           <span>{{ selectedDoctor.specialization }}</span>
         </div>
-
       </div>
 
       <div class="doctor-working-info">
-
-        <div>
+        <div class="info-pill">
           <i class="bi bi-clock"></i>
-          <span>
-            {{ selectedDoctor.startTime }} -
-            {{ selectedDoctor.endTime }}
-          </span>
+          <span>مواعيد العمل: {{ selectedDoctor.startTime }} - {{ selectedDoctor.endTime }}</span>
         </div>
 
-        <div>
-          <i class="bi bi-hourglass"></i>
-          <span>
-            {{ selectedDoctor.sessionDuration }} دقيقة للجلسة
-          </span>
+        <div class="info-pill">
+          <i class="bi bi-hourglass-split"></i>
+          <span>مدة الكشف: {{ selectedDoctor.sessionDuration }} دقيقة</span>
         </div>
-
       </div>
-
     </div>
 
-    <!-- Calendar -->
-    <div class="calendar-container">
+    <div class="section-divider"></div>
 
+    <!-- Calendar Section -->
+    <section class="calendar-container" aria-label="جدول المواعيد">
       <div class="calendar-header">
         <div>
-          <h3>جدول المواعيد</h3>
-          <p>اضغط على أي حجز لعرض التفاصيل</p>
+          <h3>جدول المواعيد اليومي</h3>
+          <p>اضغط على أي حجز لعرض التفاصيل أو على موعد متاح لبدء حجز جديد</p>
         </div>
 
         <div class="calendar-legend">
-
-          <span>
-            <i class="legend-dot confirmed"></i>
-            مؤكد
-          </span>
-
-          <span>
-            <i class="legend-dot pending"></i>
-            قيد الانتظار
-          </span>
-
-          <span>
-            <i class="legend-dot completed"></i>
-            مكتمل
-          </span>
-
-          <span>
-            <i class="legend-dot cancelled"></i>
-            ملغي
-          </span>
-
-          <span>
-            <i class="legend-dot available"></i>
-            متاح
-          </span>
-
+          <span><i class="legend-dot confirmed"></i>مؤكد</span>
+          <span><i class="legend-dot pending"></i>قيد الانتظار</span>
+          <span><i class="legend-dot completed"></i>مكتمل</span>
+          <span><i class="legend-dot cancelled"></i>ملغي</span>
+          <span><i class="legend-dot available"></i>متاح</span>
         </div>
       </div>
 
-      <full-calendar
-        #calendar
-        [options]="calendarOptions">
-      </full-calendar>
-
-    </div>
-
-  </div>
+      <div class="calendar-wrapper">
+        <full-calendar
+          #calendar
+          [options]="calendarOptions">
+        </full-calendar>
+      </div>
+    </section>
+  </main>
 
   <!-- Appointment Details Modal -->
   <div
     class="modal-overlay"
     *ngIf="isDetailsModalOpen && selectedAppointment"
     (click)="closeBookingDetails()">
-
     <div
       class="appointment-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-title"
       (click)="$event.stopPropagation()">
-
-      <!-- Modal Header -->
       <div class="modal-header">
-
         <div>
-          <h3>تفاصيل الحجز</h3>
-          <p>معلومات المريض والموعد</p>
+          <h3 id="modal-title">تفاصيل الحجز</h3>
+          <p>معلومات المريض والموعد الطبي</p>
         </div>
 
         <button
           type="button"
           class="modal-close"
+          aria-label="إغلاق النافذة"
           (click)="closeBookingDetails()">
-
           <i class="bi bi-x-lg"></i>
-
         </button>
-
       </div>
 
-      <!-- Patient Information -->
       <div class="modal-body">
-
         <div class="patient-profile">
-
           <img
-            [src]="selectedAppointment.patientImage"
-            alt="Patient"
-           >
-
-          <div>
+            [src]="selectedAppointment.patientImage || fallbackAvatar"
+            [alt]="selectedAppointment.patientName"
+             />
+          <div class="patient-profile-meta">
             <h4>{{ selectedAppointment.patientName }}</h4>
-            <span>بيانات المريض</span>
+            <span>رقم الملف / المريض</span>
           </div>
-
+          <span
+            class="status-badge"
+            [ngClass]="getStatusClass(selectedAppointment.status)">
+            {{ getStatusName(selectedAppointment.status) }}
+          </span>
         </div>
 
         <div class="details-grid">
-
           <div class="detail-item">
             <span>رقم الهاتف</span>
-            <strong>{{ selectedAppointment.patientPhone }}</strong>
+            <strong dir="ltr">{{ selectedAppointment.patientPhone }}</strong>
           </div>
 
           <div class="detail-item">
-            <span>الخدمة</span>
+            <span>الخدمة الطبية</span>
             <strong>{{ selectedAppointment.serviceName }}</strong>
           </div>
 
@@ -259,49 +213,26 @@
             <strong>{{ selectedDoctor.sessionDuration }} دقيقة</strong>
           </div>
 
-          <div class="detail-item">
+          <div class="detail-item full-span">
             <span>سعر الكشف</span>
-            <strong>{{ selectedAppointment.price }} ج.م</strong>
+            <strong class="price-value">{{ selectedAppointment.price }} ج.م</strong>
           </div>
-
-          <div class="detail-item">
-            <span>حالة الحجز</span>
-
-            <strong
-              class="status-badge"
-              [ngClass]="getStatusClass(selectedAppointment.status)">
-
-              {{ getStatusName(selectedAppointment.status) }}
-
-            </strong>
-
-          </div>
-
         </div>
 
         <div class="notes-box" *ngIf="selectedAppointment.notes">
-          <span>ملاحظات</span>
+          <span><i class="bi bi-sticky"></i> ملاحظات الطبيب / الاستقبال</span>
           <p>{{ selectedAppointment.notes }}</p>
         </div>
-
       </div>
 
-      <!-- Modal Footer -->
       <div class="modal-footer">
-
         <button
           type="button"
           class="btn-secondary"
           (click)="closeBookingDetails()">
-
           إغلاق
-
         </button>
-
       </div>
-
     </div>
-
   </div>
-
 </div>
