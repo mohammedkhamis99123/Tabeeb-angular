@@ -3,6 +3,7 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ClinicProfileDto } from '../models/ClinicProfileDto.model';
 import { environment } from 'src/environments/environment.prod';
+import { DailyOfferDto } from '../models/DailyOfferDto.model';
 
 @Injectable({
   providedIn: 'root'
@@ -27,6 +28,11 @@ export class ClinicProfileService {
 
   CreateReservation(payload:any){
             return this.http.post<any>(`${environment.ServerUrl}/Profile/CreateReservation`,payload);
+
+  }
+
+  GetOffersByDate(payload:any):Observable<any>{
+                return this.http.post<any>(`${environment.ServerUrl}/Profile/GetOffersByDate`,payload);
 
   }
 }

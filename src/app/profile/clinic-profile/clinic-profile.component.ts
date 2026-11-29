@@ -18,6 +18,7 @@ import { CurrentUserService } from 'src/app/common/services/current-user.service
 import { TranslateService } from '@ngx-translate/core';
 import { Store } from '@ngrx/store';
 import { AppService } from 'src/app/app.service';
+import { DailyOfferDto } from './models/DailyOfferDto.model';
 
 
 
@@ -59,6 +60,7 @@ export class ClinicProfileComponent implements OnInit {
   isMobileMenuOpen = false;
   isUserMenuOpen = false;
   store: any;
+  currentPrice!: number;
 
 
 
@@ -159,7 +161,7 @@ actRoute.paramMap.subscribe((result)=>{
   selectedDate: Date | null = null;
   selectedTime: string | null = null;
 
-  bookingDays: BookingDay[] = [];
+  bookingDays: any[] = [];
   availableTimes: string[] = [
   
   ];
@@ -174,6 +176,12 @@ actRoute.paramMap.subscribe((result)=>{
     this.updateDoctorsPerPage();
 
   }
+  private formatDateKey(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
 
   initializePatientForm(): void {
     this.patientForm = this.fb.group({
@@ -195,48 +203,85 @@ actRoute.paramMap.subscribe((result)=>{
       notes: ['', Validators.maxLength(500)]
     });
   }
+generateBookingDays(offers: DailyOfferDto[] = []): void {
+  const today = new Date();
+  const offersMap = new Map<string, DailyOfferDto>(
+    offers.map((offer) => [offer.date, offer])
+  );
 
-  generateBookingDays(): void {
-    const today = new Date();
+  this.bookingDays = Array.from({ length: 30 }, (_, index) => {
+    const date = new Date(today);
+    date.setDate(today.getDate() + index);
 
-    this.bookingDays = Array.from({ length: 30 }, (_, index) => {
-      const date = new Date(today);
-      date.setDate(today.getDate() + index);
+    const dateKey = this.formatDateKey(date);
+    const offer = offersMap.get(dateKey);
 
-      return {
-        date,
-        dayName: date.toLocaleDateString('en-us', {
-          weekday: 'long'
-        }),
-        dayNumber: date.getDate(),
-        monthName: date.toLocaleDateString('en-us', {
-          month: 'short'
-        })
-      };
-    });
-  }
+    const originalPrice = offer?.originalPrice ?? 0;
+    const finalPrice = offer?.finalPrice ?? originalPrice;
+    const discountPercentage = offer?.discountPercentage ?? 0;
+    const hasDiscount = discountPercentage > 0 && finalPrice < originalPrice;
+
+    return {
+      date,
+      dateKey,
+      dayName: date.toLocaleDateString('en-us', {
+        weekday: 'long'
+      }),
+      dayNumber: date.getDate(),
+      monthName: date.toLocaleDateString('en-us', {
+        month: 'short'
+      }),
+      originalPrice,
+      finalPrice,
+      discountPercentage,
+      hasDiscount,
+      discountLabel: hasDiscount
+        ? (offer?.discountLabel || `خصم ${discountPercentage}%`)
+        : undefined
+    };
+  });
+}
 
   selectDoctor(doctor: ClinicDoctorDto): void {
   var jump=false;
     this.currentUser$.asObservable().subscribe((result)=>{
+      
       if(!result){
-        alert("you must Login First");
+        alert("login")
       }else{
+
+      
     this.selectedDoctor = doctor;
 
-  
+      
+     
+      var payload={
+        doctorId:this.selectedDoctor?.doctorId,
+        startDate:this.formatDateKey(new Date()),
+        length:30,
+        clinicId:this.clinic.id
+      }
+          this.clinicProfile
+        .GetOffersByDate(payload)
+        .subscribe({
+          next: (offers) => this.generateBookingDays(offers.data),
+          error: () => this.generateBookingDays([])
+        });
+        
 
     // الانتقال لخطوة اختيار الموعد
     this.currentStep = 2;
-      }
+  }
       
     })
+    }
 
+  
+  
 
-  }
-
-  selectDate(day: BookingDay): void {
+  selectDate(day: BookingDay,finalPrice:number): void {
     this.selectedDate = day.date;
+    this.currentPrice=finalPrice;
     var payload={
       doctorId:this.selectedDoctor?.doctorId,
       clinicId:this.clinic.id,
@@ -520,4 +565,5 @@ private clampDoctorSlide(): void {
     this.doctorSlideIndex = maxStart;
   }
 }
+
 }

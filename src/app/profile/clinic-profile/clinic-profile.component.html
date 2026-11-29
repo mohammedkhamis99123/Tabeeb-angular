@@ -682,25 +682,34 @@
             {{ 'CLINIC_PROFILE.BOOKING.CHOOSE_DAY' | translate }}
           </div>
 
-          <div class="days-grid">
+     <div class="days-grid">
+  @for (day of bookingDays; track day.dateKey) {
+    <button
+      type="button"
+      class="day-card"
+      [class.selected]="selectedDate?.getTime() === day.date.getTime()"
+      [class.has-offer]="day.hasDiscount"
+      (click)="selectDate(day,day.finalPrice)"
+    >
+      @if (day.hasDiscount) {
+        <span class="offer-badge">{{ day.discountLabel }}</span>
+      }
 
-            @for (day of bookingDays; track day.date.getTime()) {
+      <span class="day-name">{{ day.dayName }}</span>
+      <strong class="day-number">{{ day.dayNumber }}</strong>
+      <small class="month-name">{{ day.monthName }}</small>
 
-              <button
-                class="day-card"
-                [class.selected]="selectedDate?.getTime() === day.date.getTime()"
-                (click)="selectDate(day)"
-              >
-
-                <span>{{ day.dayName }}</span>
-                <strong>{{ day.dayNumber }}</strong>
-                <small>{{ day.monthName }}</small>
-
-              </button>
-
-            }
-
-          </div>
+      @if (day.finalPrice > 0) {
+        <div class="day-price">
+          @if (day.hasDiscount) {
+            <del class="old-price">{{ day.originalPrice }}</del>
+          }
+          <span class="final-price">{{ day.finalPrice }}</span>
+        </div>
+      }
+    </button>
+  }
+</div>
 
           <div class="booking-subtitle">
             <span>🕒</span>
@@ -783,7 +792,7 @@
 
             <div>
               <span>{{ 'CLINIC_PROFILE.BOOKING.SUMMARY_FEE' | translate }}</span>
-              <strong>{{ selectedDoctor?.sessionPrice }} {{ 'CLINIC_PROFILE.BOOKING.CURRENCY_SHORT' | translate }}</strong>
+              <strong>{{ currentPrice }} {{ 'CLINIC_PROFILE.BOOKING.CURRENCY_SHORT' | translate }}</strong>
             </div>
 
           </div>
@@ -1075,15 +1084,7 @@
             </div>
           </div>
 
-          <button
-            type="button"
-            class="btn-primary offer-button"
-            [disabled]="!offer.isActive"
-            (click)="scrollToBooking()"
-          >
-            {{ 'CLINIC_PROFILE.OFFERS.BOOK_OFFER' | translate }}
-            <span>{{ isArabic ? '←' : '→' }}</span>
-          </button>
+       
 
         </div>
 
