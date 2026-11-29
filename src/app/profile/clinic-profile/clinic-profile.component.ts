@@ -84,6 +84,8 @@ actRoute.paramMap.subscribe((result)=>{
   loadClinic(id: number) {
     this.clinicProfile.getClinicProfile(id).subscribe((result:any)=>{
       this.clinic=result.data;
+      console.log(result.data);
+      
       this.clinic.logoPath=environment.ImageServer+"/"+this.clinic.logoPath
        this.clinic.bannerPath=environment.ImageServer+"/"+this.clinic.bannerPath
 
@@ -215,14 +217,22 @@ actRoute.paramMap.subscribe((result)=>{
   }
 
   selectDoctor(doctor: ClinicDoctorDto): void {
-
-
+  var jump=false;
+    this.currentUser$.asObservable().subscribe((result)=>{
+      if(!result){
+        alert("you must Login First");
+      }else{
     this.selectedDoctor = doctor;
 
   
 
     // الانتقال لخطوة اختيار الموعد
     this.currentStep = 2;
+      }
+      
+    })
+
+
   }
 
   selectDate(day: BookingDay): void {

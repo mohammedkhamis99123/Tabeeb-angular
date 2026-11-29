@@ -9,6 +9,8 @@ import { FullCalendarModule } from '@fullcalendar/angular';
 import { ReservationsComponent } from './reservations/reservations.component';
 import { TranslateModule } from '@ngx-translate/core';
 import { PaymentCallbackComponent } from './payment-callback/payment-callback.component';
+import { NgxExtendedPdfViewerComponent, NgxExtendedPdfViewerModule } from 'ngx-extended-pdf-viewer';
+import { NgxCustomModalComponent } from 'ngx-custom-modal';
 
 
 @NgModule({
@@ -19,7 +21,9 @@ import { PaymentCallbackComponent } from './payment-callback/payment-callback.co
     ReactiveFormsModule,
     FormsModule,
     FullCalendarModule,
-    TranslateModule
+    TranslateModule,
+    NgxExtendedPdfViewerModule,
+    NgxCustomModalComponent
   ]
 })
 export class ProfileModule { }

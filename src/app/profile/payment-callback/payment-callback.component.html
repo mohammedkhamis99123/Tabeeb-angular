@@ -166,3 +166,29 @@
 
   </div>
 </div>
+
+<ngx-custom-modal
+  #invoiceModal
+  (onClose)="onModalClose()"
+  customClass="invoice-modal">
+
+  
+
+  <ng-template #modalBody>
+  
+
+      <div class="invoice-pdf-container" dir="ltr">
+        <ngx-extended-pdf-viewer
+          *ngIf="showPdfViewer && pdfData"
+          [src]="pdfData"
+          [height]="'75vh'"
+          [textLayer]="true"
+          [showToolbar]="true"
+          [language]="'ar'"
+          >
+        </ngx-extended-pdf-viewer>
+      </div>
+
+
+  </ng-template>
+</ngx-custom-modal>

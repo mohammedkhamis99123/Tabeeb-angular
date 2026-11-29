@@ -49,7 +49,7 @@ export interface ClinicProfileDto {
  ownerEmail:string,
  doctorCount:number
 
- patientsCount:number,
+ reservationsCount:number,
 
 
   
