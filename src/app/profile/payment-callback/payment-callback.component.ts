@@ -5,23 +5,14 @@ import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environments/environment.prod';
 import { PaymentCallbackService } from './services/payment-callback.service';
 import { NgxCustomModalComponent } from 'ngx-custom-modal';
+import { PaymentVerificationResponse } from './models/PaymentVerificationResponse.model';
+import { Store } from '@ngrx/store';
+import { AppService } from 'src/app/app.service';
+import { TranslateService } from '@ngx-translate/core';
 
 export type PaymentViewState = 'loading' | 'success' | 'failed';
 
-export interface PaymentVerificationResponse {
-  isPaid: boolean;
-  message?: string;
-  invoiceId?: string;
-  transactionId?: string;
-  amount?: number;
-  currency?: string;
-  paymentMethod?: string;
-  paidAt?: string;
-  invoiceStatus:string,
-  invoicePDF:any
 
-  customerReference?: string;
-}
 
 @Component({
   selector: 'app-payment-callback',
@@ -33,7 +24,9 @@ export class PaymentCallbackComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly  serv=inject(PaymentCallbackService)
   private readonly cdr=inject(ChangeDetectorRef)
-
+  private storedata=inject(Store<any>)
+  private appSetting=inject(AppService)
+  private TranslateServ=inject(TranslateService)
   state = signal<PaymentViewState>('loading');
   errorMessage = signal<string>('لم تكتمل عملية الدفع أو تم إلغاؤها.');
   paymentDetails = signal<PaymentVerificationResponse | null>(null);
@@ -42,6 +35,7 @@ export class PaymentCallbackComponent implements OnInit {
   @ViewChild('invoiceModal') invoiceModal!: NgxCustomModalComponent; // الـ Custom Modal بتاعكم
   pdfData!: Uint8Array;
   showPdfViewer!: boolean;
+  store: any;
 
   ngOnInit(): void {
     const paymentId = this.route.snapshot.queryParamMap.get('paymentId');
@@ -58,6 +52,10 @@ export class PaymentCallbackComponent implements OnInit {
     }
 
     this.verifyPayment(paymentId);
+
+    this.initStore();
+
+    this.TranslateServ.use("ae")
   }
 
   verifyPayment(paymentId: string): void {
@@ -137,4 +135,33 @@ export class PaymentCallbackComponent implements OnInit {
       })
    
   }
+
+  async initStore() {
+        this.storedata
+            .select((d) => d.index)
+            .subscribe((d) => {
+                this.store = d;
+            });
+
+            console.log(this.store.languageList);
+            
+    }
+    changeLanguage(item: any) {
+        this.TranslateServ.use(item);
+        this.appSetting.toggleLanguage(item);
+        if (this.store.locale?.toLowerCase() === 'ae') {
+            this.storedata.dispatch({ type: 'toggleRTL', payload: 'rtl' });
+        } else {
+            this.storedata.dispatch({ type: 'toggleRTL', payload: 'ltr' });
+        }
+        window.location.reload();
+    }
+
+    toggleLanguage(lang:string){
+      if(lang=="ae"){
+        this.TranslateServ.use("en")
+      }else{
+        this.TranslateServ.use("ae")
+      }
+    }
 }
