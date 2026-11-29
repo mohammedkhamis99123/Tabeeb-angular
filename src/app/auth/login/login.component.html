@@ -230,7 +230,7 @@
             [disabled]="LoginForm.invalid || isSubmitting"
             class="w-full mt-2 py-3.5 px-6 rounded-2xl bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 hover:from-cyan-600 hover:via-blue-700 hover:to-indigo-700 text-white font-bold text-sm sm:text-base shadow-xl shadow-blue-600/25 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 transform hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2 cursor-pointer"
           >
-            <span *ngIf="!isSubmitting">{{"login"|translate}}|</span>
+            <span *ngIf="!isSubmitting">{{"login"|translate}}</span>
             <span *ngIf="isSubmitting">جاري التحقق من البيانات...</span>
             <svg
               *ngIf="!isSubmitting"
