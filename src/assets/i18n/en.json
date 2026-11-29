@@ -352,6 +352,27 @@
       "CURRENCY": "SAR",
       "BOOK_NOW": "Book Now"
     },
+    
+  "PAYMENT": {
+    "VERIFYING_TITLE": "Verifying payment...",
+    "VERIFYING_DESC": "Please wait a moment and do not close the page until the transaction is confirmed with the payment gateway.",
+    "SUCCESS_BADGE": "Payment Successful",
+    "SUCCESS_TITLE": "Payment Completed!",
+    "SUCCESS_DESC": "Your transaction has been confirmed and the invoice status has been updated.",
+    "INVOICE_NUMBER": "Invoice Number",
+    "TRANSACTION_ID": "Transaction ID",
+    "PAYMENT_METHOD": "Payment Method",
+    "PAID_AT": "Paid At",
+    "GO_TO_DASHBOARD": "Go to Dashboard",
+    "PRINT_RECEIPT": "Print Receipt",
+    "FAILED_BADGE": "Payment Failed",
+    "FAILED_TITLE": "Payment Could Not Be Completed",
+    "ATTEMPT_NUMBER": "Attempt Number",
+    "FAILED_NOTICE": "No amount was deducted from your account. If you have any inquiry or pending charge, please try again or contact support with your invoice number.",
+    "RETRY_PAYMENT": "Retry Payment",
+    "BACK_TO_HOME": "Back to Home"
+  },
+
     "BOOKING": {
       "KICKER": "Book Appointment",
       "TITLE": "Book Your Visit Easily",
