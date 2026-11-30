@@ -16,6 +16,8 @@ import { RolePermissionsComponent } from './role-permission/role-permission.comp
 import { myClinicComponent } from './my-clinic/my-clinic.component';
 import { NgApexchartsModule } from 'ng-apexcharts';
 import { ClinicDashboardComponent } from './index/index.component';
+import { ReservationsComponent } from './reservations/reservations.component';
+import { FullCalendarModule } from '@fullcalendar/angular';
 
 
 @NgModule({
@@ -25,7 +27,8 @@ import { ClinicDashboardComponent } from './index/index.component';
     ,CustomersComponent
     ,RolePermissionsComponent,
     myClinicComponent,
-  ClinicDashboardComponent
+    ClinicDashboardComponent,
+    ReservationsComponent
 ],
   imports: [
     CommonModule,
@@ -37,7 +40,8 @@ import { ClinicDashboardComponent } from './index/index.component';
     RowActionsMenuComponent,
     NgSelectModule,
     DataTableModule,
-     NgApexchartsModule
+     NgApexchartsModule,
+     FullCalendarModule
 ]
 })
 export class ClinicModule { }

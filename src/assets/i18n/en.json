@@ -18,6 +18,72 @@
     "RETRY_PAYMENT": "Retry Payment",
     "BACK_TO_HOME": "Back to Home"
   },
+  
+  "RESERVATIONS": {
+    "COMMON": {
+      "MINUTES": "min",
+      "CURRENCY": "SAR"
+    },
+    "BOOKING": {
+  "TITLE": "New Appointment",
+  "SUBTITLE": "Enter patient details and confirm the available slot",
+  "DATE": "Booking Date",
+  "PATIENT_NAME": "Patient Name",
+  "CONFIRM": "Confirm Booking"
+},
+    "HEADER": {
+      "EYEBROW": "Clinic Management",
+      "TITLE": "Appointments & Reservations",
+      "SUBTITLE": "Track daily doctor schedules, reservation statuses, and available slots clearly",
+      "NEW_BOOKING": "New Appointment"
+    },
+    "STATS": {
+      "ARIA_LABEL": "Appointments statistics",
+      "TOTAL": "Total Bookings",
+      "CONFIRMED": "Confirmed",
+      "PENDING_PAYMENT": "Pending Payment",
+      "SESSION_DURATION": "Session Duration"
+    },
+    "DOCTORS": {
+      "TITLE": "Select Doctor",
+      "SUBTITLE": "Choose a doctor to view working hours and schedule",
+      "AVAILABLE_COUNT": "{{count}} doctors available",
+      "LIST_ARIA": "Doctors list",
+      "BOOKINGS_COUNT": "{{count}} bookings",
+      "WORKING_HOURS": "Working Hours",
+      "SESSION_LABEL": "Session Duration"
+    },
+    "CALENDAR": {
+      "ARIA_LABEL": "Appointments calendar",
+      "TITLE": "Daily Schedule",
+      "HINT": "Click any booking for details or an available slot to book",
+      "TODAY": "Today",
+      "AVAILABLE": "Available",
+      "AVAILABLE_FOR_BOOKING": "Available Slot"
+    },
+    "STATUS": {
+      "CONFIRMED": "Confirmed",
+      "CANCELLED": "Cancelled",
+      "COMPLETED": "Completed",
+      "FINISHED": "Finished",
+      "PAYMENT_FAILED": "Payment Failed",
+      "PENDING_PAYMENT": "Pending Payment"
+    },
+    "MODAL": {
+      "TITLE": "Booking Details",
+      "SUBTITLE": "Patient and appointment information",
+      "CLOSE_ARIA": "Close modal",
+      "PATIENT_INFO": "Patient Details",
+      "PHONE": "Phone Number",
+      "SERVICE": "Medical Service",
+      "TIME": "Appointment Time",
+      "DURATION": "Duration",
+      "PRICE": "Consultation Fee",
+      "NOTES": "Notes",
+      "CLOSE": "Close"
+    }
+  },
+
   "404": "404",
   "500": "500",
   "503": "503",

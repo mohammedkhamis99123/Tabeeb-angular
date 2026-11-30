@@ -2,7 +2,6 @@ import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { ClinicProfileComponent } from './clinic-profile/clinic-profile.component';
 import { TabeebProfileComponent } from './tabeeb-profile/tabeeb-profile.component';
-import { ReservationsComponent } from './reservations/reservations.component';
 import { PaymentCallbackComponent } from './payment-callback/payment-callback.component';
 
 const routes: Routes = [
@@ -14,10 +13,7 @@ const routes: Routes = [
   {path:'Clinic/:id',
     component:ClinicProfileComponent
   },
-  {
-    path:'Reservations',
-    component:ReservationsComponent
-  },
+
   {
     path:"PaymentCallback",
     component:PaymentCallbackComponent

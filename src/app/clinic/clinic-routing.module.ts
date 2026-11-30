@@ -8,6 +8,7 @@ import { RolePermissionsComponent } from './role-permission/role-permission.comp
 import { myClinicComponent } from './my-clinic/my-clinic.component';
 import { ClinicDashboardComponent } from './index/index.component';
 import { authGuard } from '../common/guards/auth.guard';
+import { ReservationsComponent } from './reservations/reservations.component';
 
 const routes: Routes = [
 {
@@ -57,6 +58,10 @@ const routes: Routes = [
     component:myClinicComponent,
       canActivate: [authGuard],
     data: { roles: ['Admin'] }
+  },
+  {
+    path:"Reservations",
+    component:ReservationsComponent
   }
 ];
 

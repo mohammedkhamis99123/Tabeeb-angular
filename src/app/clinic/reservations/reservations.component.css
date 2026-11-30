@@ -1014,3 +1014,7 @@
     grid-column: auto;
   }
 }
+
+.appointment-time,.patient-name{
+  color: white !important;
+}

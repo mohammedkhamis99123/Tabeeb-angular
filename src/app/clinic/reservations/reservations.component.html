@@ -1,0 +1,375 @@
+<div class="appointments-page" [attr.dir]="isRtl ? 'rtl' : 'ltr'">
+  <!-- Page Header -->
+  <header class="page-header" style="position: relative !important;z-index: 3 !important;">
+    <div class="page-header-content">
+      <span class="eyebrow-tag">{{ 'RESERVATIONS.HEADER.EYEBROW' | translate }}</span>
+      <h2>{{ 'RESERVATIONS.HEADER.TITLE' | translate }}</h2>
+      <p>{{ 'RESERVATIONS.HEADER.SUBTITLE' | translate }}</p>
+    </div>
+
+    <button
+      class="btn-primary"
+      type="button"
+      (click)="onNewBookingClick()">
+      <i class="bi bi-plus-lg"></i>
+      <span>{{ 'RESERVATIONS.HEADER.NEW_BOOKING' | translate }}</span>
+    </button>
+  </header>
+
+  <!-- Statistics Grid -->
+  <section class="stats-grid" [attr.aria-label]="'RESERVATIONS.STATS.ARIA_LABEL' | translate">
+    <article class="stat-card">
+      <div class="stat-icon blue">
+        <i class="fa-solid fa-calendar-check"></i>
+      </div>
+      <div class="stat-content">
+        <span>{{ 'RESERVATIONS.STATS.TOTAL' | translate }}</span>
+        <h3>{{ totalCount }}</h3>
+      </div>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-icon green">
+        <i class="fa-solid fa-circle-check"></i>
+      </div>
+      <div class="stat-content">
+        <span>{{ 'RESERVATIONS.STATS.CONFIRMED' | translate }}</span>
+        <h3>{{ confirmedCount }}</h3>
+      </div>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-icon orange">
+        <i class="fa-solid fa-clock-rotate-left"></i>
+      </div>
+      <div class="stat-content">
+        <span>{{ 'RESERVATIONS.STATS.PENDING_PAYMENT' | translate }}</span>
+        <h3>{{ pendingCount }}</h3>
+      </div>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-icon purple">
+        <i class="fa-solid fa-hourglass-half"></i>
+      </div>
+      <div class="stat-content">
+        <span>{{ 'RESERVATIONS.STATS.SESSION_DURATION' | translate }}</span>
+        <h3>
+          {{ selectedDoctor?.sessionDuration ?? 0 }}
+          <span>{{ 'RESERVATIONS.COMMON.MINUTES' | translate }}</span>
+        </h3>
+      </div>
+    </article>
+  </section>
+
+  <!-- Main Schedule Workspace -->
+  <main class="main-card">
+    <div class="section-header">
+      <div>
+        <h3>{{ 'RESERVATIONS.DOCTORS.TITLE' | translate }}</h3>
+        <p>{{ 'RESERVATIONS.DOCTORS.SUBTITLE' | translate }}</p>
+      </div>
+      <span class="doctors-count">
+        {{ 'RESERVATIONS.DOCTORS.AVAILABLE_COUNT' | translate: { count: doctors.length } }}
+      </span>
+    </div>
+
+    <!-- Doctor Tabs -->
+    <div class="doctor-tabs" role="tablist" [attr.aria-label]="'RESERVATIONS.DOCTORS.LIST_ARIA' | translate">
+      <button
+        type="button"
+        role="tab"
+        *ngFor="let doctor of doctors"
+        class="doctor-tab"
+        [class.active]="selectedDoctor?.id === doctor.id"
+        [attr.aria-selected]="selectedDoctor?.id === doctor.id"
+        (click)="selectDoctor(doctor)">
+        <img
+          [src]="doctor.image || fallbackAvatar"
+          [alt]="doctor.name" />
+
+        <div class="doctor-tab-info">
+          <strong>{{ doctor.name }}</strong>
+          <small>{{ doctor.specialization }}</small>
+        </div>
+
+        <span class="doctor-bookings-pill">
+          {{ 'RESERVATIONS.DOCTORS.BOOKINGS_COUNT' | translate: { count: doctor.reservationsCount } }}
+        </span>
+      </button>
+    </div>
+
+    <!-- Selected Doctor Banner -->
+    <div class="selected-doctor-info" *ngIf="selectedDoctor">
+      <div class="selected-doctor-profile">
+        <img
+          [src]="selectedDoctor.image || fallbackAvatar"
+          [alt]="selectedDoctor.name" />
+        <div>
+          <h4>{{ selectedDoctor.name }}</h4>
+          <span>{{ selectedDoctor.specialization }}</span>
+        </div>
+      </div>
+
+      <div class="doctor-working-info">
+        <div class="info-pill">
+          <i class="bi bi-clock"></i>
+          <span>
+            {{ 'RESERVATIONS.DOCTORS.WORKING_HOURS' | translate }}:
+            {{ selectedDoctor.startTime || '--:--' }} - {{ selectedDoctor.endTime || '--:--' }}
+          </span>
+        </div>
+
+        <div class="info-pill">
+          <i class="bi bi-hourglass-split"></i>
+          <span>
+            {{ 'RESERVATIONS.DOCTORS.SESSION_LABEL' | translate }}:
+            {{ selectedDoctor.sessionDuration }} {{ 'RESERVATIONS.COMMON.MINUTES' | translate }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-divider"></div>
+
+    <!-- Calendar Section -->
+    <section class="calendar-container" [attr.aria-label]="'RESERVATIONS.CALENDAR.ARIA_LABEL' | translate">
+      <div class="calendar-header">
+        <div>
+          <h3>{{ 'RESERVATIONS.CALENDAR.TITLE' | translate }}</h3>
+          <p>{{ 'RESERVATIONS.CALENDAR.HINT' | translate }}</p>
+        </div>
+
+        <div class="calendar-legend">
+          <span><i class="legend-dot confirmed"></i>{{ 'RESERVATIONS.STATUS.CONFIRMED' | translate }}</span>
+          <span><i class="legend-dot completed"></i>{{ 'RESERVATIONS.STATUS.COMPLETED' | translate }}</span>
+          <span><i class="legend-dot finished"></i>{{ 'RESERVATIONS.STATUS.FINISHED' | translate }}</span>
+          <span><i class="legend-dot cancelled"></i>{{ 'RESERVATIONS.STATUS.CANCELLED' | translate }}</span>
+         
+          <span><i class="legend-dot available"></i>{{ 'RESERVATIONS.CALENDAR.AVAILABLE' | translate }}</span>
+        </div>
+      </div>
+
+      <div class="calendar-wrapper">
+        <full-calendar
+          #calendar
+          [options]="calendarOptions">
+        </full-calendar>
+      </div>
+    </section>
+  </main>
+
+  <!-- Appointment Details Modal -->
+  <div
+    class="modal-overlay"
+    *ngIf="isDetailsModalOpen && selectedAppointment"
+    (click)="closeBookingDetails()">
+    <div
+      class="appointment-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-title"
+      (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div>
+          <h3 id="modal-title">{{ 'RESERVATIONS.MODAL.TITLE' | translate }}</h3>
+          <p>{{ 'RESERVATIONS.MODAL.SUBTITLE' | translate }}</p>
+        </div>
+
+        <button
+          type="button"
+          class="modal-close"
+          [attr.aria-label]="'RESERVATIONS.MODAL.CLOSE_ARIA' | translate"
+          (click)="closeBookingDetails()">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="patient-profile">
+          <img
+            [src]="selectedAppointment.patientImage || fallbackAvatar"
+            [alt]="selectedAppointment.customerName" />
+          <div class="patient-profile-meta">
+            <h4>{{ selectedAppointment.customerName }}</h4>
+            <span>{{ 'RESERVATIONS.MODAL.PATIENT_INFO' | translate }}</span>
+          </div>
+          <span
+            class="status-badge"
+            [ngClass]="getStatusClass(selectedAppointment.status)">
+            {{ getStatusName(selectedAppointment.status) }}
+          </span>
+        </div>
+
+        <div class="details-grid">
+          <div class="detail-item">
+            <span>{{ 'RESERVATIONS.MODAL.PHONE' | translate }}</span>
+            <strong dir="ltr">{{ selectedAppointment.customerPhone }}</strong>
+          </div>
+
+          <div class="detail-item">
+            <span>{{ 'RESERVATIONS.MODAL.SERVICE' | translate }}</span>
+            <strong>{{ selectedAppointment.serviceName }}</strong>
+          </div>
+
+          <div class="detail-item">
+            <span>{{ 'RESERVATIONS.MODAL.TIME' | translate }}</span>
+            <strong>{{ selectedAppointment.startTime }}</strong>
+          </div>
+
+          <div class="detail-item">
+            <span>{{ 'RESERVATIONS.MODAL.DURATION' | translate }}</span>
+            <strong>
+              {{ selectedDoctor?.sessionDuration ?? 0 }} {{ 'RESERVATIONS.COMMON.MINUTES' | translate }}
+            </strong>
+          </div>
+
+          <div class="detail-item full-span">
+            <span>{{ 'RESERVATIONS.MODAL.PRICE' | translate }}</span>
+            <strong class="price-value">
+              {{ selectedAppointment.amount }} {{ 'RESERVATIONS.COMMON.CURRENCY' | translate }}
+            </strong>
+          </div>
+        </div>
+
+        <div class="notes-box" *ngIf="selectedAppointment.notes">
+          <span><i class="bi bi-sticky"></i> {{ 'RESERVATIONS.MODAL.NOTES' | translate }}</span>
+          <p>{{ selectedAppointment.notes }}</p>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button
+          type="button"
+          class="btn-secondary"
+          (click)="closeBookingDetails()">
+          {{ 'RESERVATIONS.MODAL.CLOSE' | translate }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- New Slot Booking Modal -->
+<div
+  class="modal-overlay"
+  *ngIf="isNewBookingModalOpen && selectedDoctor"
+  (click)="closeNewBookingModal()">
+  <div
+    class="appointment-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="new-booking-title"
+    (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <div>
+        <h3 id="new-booking-title">{{ 'RESERVATIONS.BOOKING.TITLE' | translate }}</h3>
+        <p>{{ 'RESERVATIONS.BOOKING.SUBTITLE' | translate }}</p>
+      </div>
+
+      <button
+        type="button"
+        class="modal-close"
+        [attr.aria-label]="'RESERVATIONS.MODAL.CLOSE_ARIA' | translate"
+        (click)="closeNewBookingModal()">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <form #bookingForm="ngForm" (ngSubmit)="submitSlotBooking()" class="modal-body">
+      <div class="details-grid">
+        <div class="detail-item">
+          <span>{{ 'RESERVATIONS.DOCTORS.TITLE' | translate }}</span>
+          <strong>{{ selectedDoctor.name }}</strong>
+        </div>
+
+        <div class="detail-item">
+          <span>{{ 'RESERVATIONS.BOOKING.DATE' | translate }}</span>
+          <strong dir="ltr">{{ newBookingModel.date }}</strong>
+        </div>
+
+        <div class="detail-item">
+          <span>{{ 'RESERVATIONS.MODAL.TIME' | translate }}</span>
+          <strong dir="ltr">{{ newBookingModel.startTime }}</strong>
+        </div>
+
+        <div class="detail-item">
+          <span>{{ 'RESERVATIONS.MODAL.DURATION' | translate }}</span>
+          <strong>
+            {{ selectedDoctor.sessionDuration }} {{ 'RESERVATIONS.COMMON.MINUTES' | translate }}
+          </strong>
+        </div>
+
+        <div class="detail-item">
+          <label for="patientName">{{ 'RESERVATIONS.BOOKING.PATIENT_NAME' | translate }}</label>
+          <input
+            id="patientName"
+            name="patientName"
+            type="text"
+            class="form-input"
+            required
+            [(ngModel)]="newBookingModel.patientName" />
+        </div>
+
+        <div class="detail-item">
+          <label for="patientPhone">{{ 'RESERVATIONS.MODAL.PHONE' | translate }}</label>
+          <input
+            id="patientPhone"
+            name="patientPhone"
+            type="tel"
+            dir="ltr"
+            class="form-input"
+            required
+            [(ngModel)]="newBookingModel.patientPhone" />
+        </div>
+
+        <div class="detail-item">
+          <label for="serviceName">{{ 'RESERVATIONS.MODAL.SERVICE' | translate }}</label>
+          <input
+            id="serviceName"
+            name="serviceName"
+            type="text"
+            class="form-input"
+            [(ngModel)]="newBookingModel.serviceName" />
+        </div>
+
+        <div class="detail-item">
+          <label for="price">{{ 'RESERVATIONS.MODAL.PRICE' | translate }}</label>
+          <input
+            id="price"
+            name="price"
+            type="number"
+            min="0"
+            class="form-input"
+            [(ngModel)]="newBookingModel.price" />
+        </div>
+
+        <div class="detail-item full-span">
+          <label for="notes">{{ 'RESERVATIONS.MODAL.NOTES' | translate }}</label>
+          <textarea
+            id="notes"
+            name="notes"
+            rows="2"
+           class="form-input"
+            [(ngModel)]="newBookingModel.notes"></textarea>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button
+          type="button"
+          class="btn-secondary"
+          (click)="closeNewBookingModal()">
+          {{ 'RESERVATIONS.MODAL.CLOSE' | translate }}
+        </button>
+
+        <button
+          type="submit"
+          class="btn-primary"
+          [disabled]="bookingForm.invalid || isSubmittingBooking">
+          <span>{{ 'RESERVATIONS.BOOKING.CONFIRM' | translate }}</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

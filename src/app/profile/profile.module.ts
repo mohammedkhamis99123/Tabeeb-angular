@@ -6,7 +6,7 @@ import { TabeebProfileComponent } from './tabeeb-profile/tabeeb-profile.componen
 import { ClinicProfileComponent } from './clinic-profile/clinic-profile.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { FullCalendarModule } from '@fullcalendar/angular';
-import { ReservationsComponent } from './reservations/reservations.component';
+
 import { TranslateModule } from '@ngx-translate/core';
 import { PaymentCallbackComponent } from './payment-callback/payment-callback.component';
 import { NgxExtendedPdfViewerComponent, NgxExtendedPdfViewerModule } from 'ngx-extended-pdf-viewer';
@@ -14,7 +14,7 @@ import { NgxCustomModalComponent } from 'ngx-custom-modal';
 
 
 @NgModule({
-  declarations: [TabeebProfileComponent,ClinicProfileComponent,ReservationsComponent,PaymentCallbackComponent],
+  declarations: [TabeebProfileComponent,ClinicProfileComponent,PaymentCallbackComponent],
   imports: [
     CommonModule,
     ProfileRoutingModule,
