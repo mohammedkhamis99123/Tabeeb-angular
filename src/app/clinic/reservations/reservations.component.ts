@@ -32,6 +32,7 @@ export interface Appointment {
   status: ReservationStatus;
   amount: number;
   notes?: string;
+  medicalFile:number|null
 }
 
 export interface Doctor {
@@ -261,6 +262,7 @@ newBookingModel: NewBookingFormModel = {
             return {
               id: `appointment-${appointment.id}`,
               title: appointment.patientName,
+              medicalFile:appointment.medicalFile ?? (this.translate.instant("noMedicalFile")),
               start: startDate,
               end: endDate,
               classNames: [`event-${appointment.status}`],
@@ -515,12 +517,18 @@ newBookingModel: NewBookingFormModel = {
     name.className = 'patient-name';
     name.textContent = appointment.customerName;
 
+    
+    const medicalFile = document.createElement('div');
+    medicalFile.className = 'patient-name';
+    medicalFile.textContent = appointment.medicalFile?.toString() ??this.translate.instant("noMedicalFile");
+
     const service = document.createElement('div');
     service.className = 'appointment-service';
     service.textContent = appointment.serviceName;
 
     infoCol.appendChild(name);
     infoCol.appendChild(service);
+      infoCol.appendChild(medicalFile);
     topRow.appendChild(avatar);
     topRow.appendChild(infoCol);
 

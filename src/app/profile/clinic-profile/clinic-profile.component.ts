@@ -19,6 +19,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { Store } from '@ngrx/store';
 import { AppService } from 'src/app/app.service';
 import { DailyOfferDto } from './models/DailyOfferDto.model';
+import Swal from 'sweetalert2';
 
 
 
@@ -247,7 +248,19 @@ generateBookingDays(offers: DailyOfferDto[] = []): void {
     this.currentUser$.asObservable().subscribe((result)=>{
       
       if(!result){
-        alert("login")
+        Swal.fire({
+    icon: 'warning',
+    title: 'تنبيه',
+    text: 'لابد من تسجيل الدخول أولاً',
+    confirmButtonText: 'تسجيل الدخول',
+    showCancelButton: true,
+    cancelButtonText: 'إلغاء',
+    reverseButtons: true
+  }).then((result) => {
+    if (result.isConfirmed) {
+      this.router.navigate(['/Login']);
+    }
+  });
       }else{
 
       

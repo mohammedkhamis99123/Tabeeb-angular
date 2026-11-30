@@ -1,5 +1,8 @@
 {
-    "PAYMENT": {
+  "404": "404",
+  "500": "500",
+  "503": "503",
+  "PAYMENT": {
     "VERIFYING_TITLE": "Verifying payment...",
     "VERIFYING_DESC": "Please wait a moment and do not close the page until the transaction is confirmed with the payment gateway.",
     "SUCCESS_BADGE": "Payment Successful",
@@ -18,19 +21,18 @@
     "RETRY_PAYMENT": "Retry Payment",
     "BACK_TO_HOME": "Back to Home"
   },
-  
   "RESERVATIONS": {
     "COMMON": {
       "MINUTES": "min",
       "CURRENCY": "SAR"
     },
     "BOOKING": {
-  "TITLE": "New Appointment",
-  "SUBTITLE": "Enter patient details and confirm the available slot",
-  "DATE": "Booking Date",
-  "PATIENT_NAME": "Patient Name",
-  "CONFIRM": "Confirm Booking"
-},
+      "TITLE": "New Appointment",
+      "SUBTITLE": "Enter patient details and confirm the available slot",
+      "DATE": "Booking Date",
+      "PATIENT_NAME": "Patient Name",
+      "CONFIRM": "Confirm Booking"
+    },
     "HEADER": {
       "EYEBROW": "Clinic Management",
       "TITLE": "Appointments & Reservations",
@@ -83,10 +85,6 @@
       "CLOSE": "Close"
     }
   },
-
-  "404": "404",
-  "500": "500",
-  "503": "503",
   "dashboard": "Dashboard",
   "sales": "Sales",
   "analytics": "Analytics",
@@ -437,9 +435,6 @@
       "CURRENCY": "SAR",
       "BOOK_NOW": "Book Now"
     },
-    
-
-
     "BOOKING": {
       "KICKER": "Book Appointment",
       "TITLE": "Book Your Visit Easily",
@@ -789,5 +784,7 @@
   },
   "sendLink": "Send Recovery Link",
   "UpdatePassword": "Update Password",
-  "redirect": "Now We Will Reditrect To Payment Page"
+  "redirect": "Now We Will Reditrect To Payment Page",
+  "noMedicalFile": "No Medical File",
+  "MedicalFile": "Medical File"
 }
