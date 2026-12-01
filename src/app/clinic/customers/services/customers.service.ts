@@ -44,6 +44,11 @@ export class CustomersService {
         return this.http.post<any>(this.apiUrl, request);
     }
 
+      // Update Medical File
+    Dropdown(): Observable<any> {
+        return this.http.get<any>(this.apiUrl+"/Dropdown");
+    }
+
     // Update Medical File
     updateCustomer(request: IUpdateCustomer): Observable<any> {
         return this.http.put<any>(this.apiUrl, request);

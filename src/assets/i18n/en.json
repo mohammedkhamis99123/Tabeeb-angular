@@ -26,6 +26,15 @@
       "MINUTES": "min",
       "CURRENCY": "SAR"
     },
+    "VALIDATION": {
+      "CUSTOMER_REQUIRED": "Please select a customer",
+      "PATIENT_NAME_REQUIRED": "Patient name is required",
+      "PATIENT_NAME_MIN": "Patient name must be at least 2 characters",
+      "PHONE_REQUIRED": "Phone number is required",
+      "PHONE_INVALID": "Please enter a valid phone number",
+      "PRICE_MIN": "Price cannot be negative",
+      "NOTES_MAX": "Notes cannot exceed 500 characters"
+    },
     "BOOKING": {
       "TITLE": "New Appointment",
       "SUBTITLE": "Enter patient details and confirm the available slot",
@@ -82,7 +91,8 @@
       "DURATION": "Duration",
       "PRICE": "Consultation Fee",
       "NOTES": "Notes",
-      "CLOSE": "Close"
+      "CLOSE": "Close",
+      "customer": "Patient"
     }
   },
   "dashboard": "Dashboard",

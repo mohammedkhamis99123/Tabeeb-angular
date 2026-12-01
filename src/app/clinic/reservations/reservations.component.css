@@ -1018,3 +1018,25 @@
 .appointment-time,.patient-name{
   color: white !important;
 }
+
+.form-input.is-invalid {
+  border-color: #dc2626;
+  background-color: #fef2f2;
+}
+
+.form-input.is-invalid:focus {
+  border-color: #dc2626;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14);
+}
+
+:host ::ng-deep .is-invalid-select .ng-select-container {
+  border-color: #dc2626 !important;
+  background-color: #fef2f2 !important;
+}
+
+.validation-error {
+  color: #dc2626;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.35;
+}

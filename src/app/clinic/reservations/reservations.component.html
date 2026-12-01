@@ -111,7 +111,7 @@
         </div>
       </div>
 
-      <div class="doctor-working-info">
+      <div class="doctor-working-info" *ngIf="!noWorkingHoursToday">
         <div class="info-pill">
           <i class="bi bi-clock"></i>
           <span>
@@ -151,6 +151,7 @@
       </div>
 
       <div class="calendar-wrapper">
+        
         <full-calendar
           #calendar
           [options]="calendarOptions">
@@ -276,100 +277,159 @@
       </button>
     </div>
 
-    <form #bookingForm="ngForm" (ngSubmit)="submitSlotBooking()" class="modal-body">
-      <div class="details-grid">
-        <div class="detail-item">
-          <span>{{ 'RESERVATIONS.DOCTORS.TITLE' | translate }}</span>
-          <strong>{{ selectedDoctor.name }}</strong>
-        </div>
+<form [formGroup]="bookingForm" (ngSubmit)="submitSlotBooking()" class="modal-body" novalidate>
+  <div class="details-grid">
+    <div class="detail-item">
+      <span>{{ 'RESERVATIONS.DOCTORS.TITLE' | translate }}</span>
+      <strong>{{ selectedDoctor.name }}</strong>
+    </div>
 
-        <div class="detail-item">
-          <span>{{ 'RESERVATIONS.BOOKING.DATE' | translate }}</span>
-          <strong dir="ltr">{{ newBookingModel.date }}</strong>
-        </div>
+    <div class="detail-item">
+      <span>{{ 'RESERVATIONS.BOOKING.DATE' | translate }}</span>
+      <strong dir="ltr">{{ bookingForm.get('date')?.value }}</strong>
+    </div>
 
-        <div class="detail-item">
-          <span>{{ 'RESERVATIONS.MODAL.TIME' | translate }}</span>
-          <strong dir="ltr">{{ newBookingModel.startTime }}</strong>
-        </div>
+    <div class="detail-item">
+      <span>{{ 'RESERVATIONS.MODAL.TIME' | translate }}</span>
+      <strong dir="ltr">{{ bookingForm.get('startTime')?.value }}</strong>
+    </div>
 
-        <div class="detail-item">
-          <span>{{ 'RESERVATIONS.MODAL.DURATION' | translate }}</span>
-          <strong>
-            {{ selectedDoctor.sessionDuration }} {{ 'RESERVATIONS.COMMON.MINUTES' | translate }}
-          </strong>
-        </div>
+    <div class="detail-item">
+      <span>{{ 'RESERVATIONS.MODAL.DURATION' | translate }}</span>
+      <strong>
+        {{ selectedDoctor.sessionDuration }} {{ 'RESERVATIONS.COMMON.MINUTES' | translate }}
+      </strong>
+    </div>
 
-        <div class="detail-item">
-          <label for="patientName">{{ 'RESERVATIONS.BOOKING.PATIENT_NAME' | translate }}</label>
-          <input
-            id="patientName"
-            name="patientName"
-            type="text"
-            class="form-input"
-            required
-            [(ngModel)]="newBookingModel.patientName" />
-        </div>
+    <!-- العميل (ng-select) -->
+    <div class="detail-item">
+      <label for="customerId">{{ 'RESERVATIONS.MODAL.customer' | translate }} *</label>
+      <ng-select
+        labelForId="customerId"
+        formControlName="customerId"
+        [items]="Customers"
+        [bindLabel]="isRtl ? 'arName' : 'enName'"
+        bindValue="id"
+        [searchable]="true"
+        [clearable]="true"
+        [class.is-invalid-select]="hasFieldError('customerId')">
+        <ng-template ng-option-tmp let-item="item">
+          <div class="specialization-option">
+            <span>{{ isRtl ? (item.arName || item.enName) : (item.enName || item.arName) }}</span>
+          </div>
+        </ng-template>
+      </ng-select>
+      <small class="validation-error" *ngIf="hasFieldError('customerId', 'required')">
+        {{ 'RESERVATIONS.VALIDATION.CUSTOMER_REQUIRED' | translate }}
+      </small>
+    </div>
 
-        <div class="detail-item">
-          <label for="patientPhone">{{ 'RESERVATIONS.MODAL.PHONE' | translate }}</label>
-          <input
-            id="patientPhone"
-            name="patientPhone"
-            type="tel"
-            dir="ltr"
-            class="form-input"
-            required
-            [(ngModel)]="newBookingModel.patientPhone" />
-        </div>
+    <!-- اسم المريض -->
+    <div class="detail-item">
+      <label for="patientName">{{ 'RESERVATIONS.BOOKING.PATIENT_NAME' | translate }} *</label>
+      <input
+        id="patientName"
+        type="text"
+        class="form-input"
+        formControlName="patientName"
+        [class.is-invalid]="hasFieldError('patientName')" />
+      <small class="validation-error" *ngIf="hasFieldError('patientName', 'required')">
+        {{ 'RESERVATIONS.VALIDATION.PATIENT_NAME_REQUIRED' | translate }}
+      </small>
+      <small class="validation-error" *ngIf="hasFieldError('patientName', 'minlength')">
+        {{ 'RESERVATIONS.VALIDATION.PATIENT_NAME_MIN' | translate }}
+      </small>
+    </div>
 
-        <div class="detail-item">
-          <label for="serviceName">{{ 'RESERVATIONS.MODAL.SERVICE' | translate }}</label>
-          <input
-            id="serviceName"
-            name="serviceName"
-            type="text"
-            class="form-input"
-            [(ngModel)]="newBookingModel.serviceName" />
-        </div>
+    <!-- رقم الهاتف -->
+    <div class="detail-item">
+      <label for="patientPhone">{{ 'RESERVATIONS.MODAL.PHONE' | translate }} *</label>
+      <input
+        id="patientPhone"
+        type="tel"
+        dir="ltr"
+        class="form-input"
+        formControlName="patientPhone"
+        [class.is-invalid]="hasFieldError('patientPhone')" />
+      <small class="validation-error" *ngIf="hasFieldError('patientPhone', 'required')">
+        {{ 'RESERVATIONS.VALIDATION.PHONE_REQUIRED' | translate }}
+      </small>
+      <small class="validation-error" *ngIf="hasFieldError('patientPhone', 'pattern')">
+        {{ 'RESERVATIONS.VALIDATION.PHONE_INVALID' | translate }}
+      </small>
+    </div>
 
-        <div class="detail-item">
-          <label for="price">{{ 'RESERVATIONS.MODAL.PRICE' | translate }}</label>
-          <input
-            id="price"
-            name="price"
-            type="number"
-            min="0"
-            class="form-input"
-            [(ngModel)]="newBookingModel.price" />
-        </div>
+    <!-- العمر -->
+    <div class="detail-item">
+      <label for="patientAge">{{ 'RESERVATIONS.MODAL.Age' | translate }} *</label>
+      <input
+        id="patientAge"
+        type="number"
+        min="0"
+        max="120"
+        dir="ltr"
+        class="form-input"
+        formControlName="patientAge"
+        [class.is-invalid]="hasFieldError('patientAge')" />
+      <small class="validation-error" *ngIf="hasFieldError('patientAge', 'required')">
+        {{ 'RESERVATIONS.VALIDATION.AGE_REQUIRED' | translate }}
+      </small>
+      <small class="validation-error" *ngIf="hasFieldError('patientAge', 'min') || hasFieldError('patientAge', 'max')">
+        {{ 'RESERVATIONS.VALIDATION.AGE_RANGE' | translate }}
+      </small>
+    </div>
 
-        <div class="detail-item full-span">
-          <label for="notes">{{ 'RESERVATIONS.MODAL.NOTES' | translate }}</label>
-          <textarea
-            id="notes"
-            name="notes"
-            rows="2"
-           class="form-input"
-            [(ngModel)]="newBookingModel.notes"></textarea>
-        </div>
-      </div>
+    <!-- الجنس -->
+    <div class="detail-item">
+      <label for="gender">{{ 'RESERVATIONS.MODAL.GENDER' | translate }} *</label>
+      <ng-select
+        labelForId="gender"
+        formControlName="gender"
+        [items]="genders"
+        [bindLabel]="isRtl ? 'arName' : 'enName'"
+        bindValue="id"
+        [searchable]="false"
+        [clearable]="true"
+        [class.is-invalid-select]="hasFieldError('gender')">
+        <ng-template ng-option-tmp let-item="item">
+          <span>{{ isRtl ? item.arName : item.enName }}</span>
+        </ng-template>
+      </ng-select>
+      <small class="validation-error" *ngIf="hasFieldError('gender', 'required')">
+        {{ 'RESERVATIONS.VALIDATION.GENDER_REQUIRED' | translate }}
+      </small>
+    </div>
 
-      <div class="modal-footer">
-        <button
-          type="button"
-          class="btn-secondary"
-          (click)="closeNewBookingModal()">
-          {{ 'RESERVATIONS.MODAL.CLOSE' | translate }}
-        </button>
+    <!-- الملاحظات -->
+    <div class="detail-item full-span">
+      <label for="notes">{{ 'RESERVATIONS.MODAL.NOTES' | translate }}</label>
+      <textarea
+        id="notes"
+        rows="2"
+        class="form-input"
+        formControlName="notes"
+        [class.is-invalid]="hasFieldError('notes')"></textarea>
+      <small class="validation-error" *ngIf="hasFieldError('notes', 'maxlength')">
+        {{ 'RESERVATIONS.VALIDATION.NOTES_MAX' | translate }}
+      </small>
+    </div>
+  </div>
 
-        <button
-          type="submit"
-          class="btn-primary"
-          [disabled]="bookingForm.invalid || isSubmittingBooking">
-          <span>{{ 'RESERVATIONS.BOOKING.CONFIRM' | translate }}</span>
-        </button>
-      </div>
-    </form>
+  <div class="modal-footer">
+    <button
+      type="button"
+      class="btn-secondary"
+      (click)="closeNewBookingModal()">
+      {{ 'RESERVATIONS.MODAL.CLOSE' | translate }}
+    </button>
+
+    <button
+      type="submit"
+      class="btn-primary"
+      [disabled]="isSubmittingBooking">
+      <span>{{ 'RESERVATIONS.BOOKING.CONFIRM' | translate }}</span>
+    </button>
+  </div>
+</form>
   </div>
 </div>

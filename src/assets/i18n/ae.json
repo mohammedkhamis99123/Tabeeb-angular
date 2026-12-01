@@ -7,6 +7,15 @@
       "MINUTES": "دقيقة",
       "CURRENCY": "ر.س"
     },
+    "VALIDATION": {
+      "CUSTOMER_REQUIRED": "برجاء اختيار العميل",
+      "PATIENT_NAME_REQUIRED": "اسم المريض مطلوب",
+      "PATIENT_NAME_MIN": "اسم المريض يجب ألا يقل عن حرفين",
+      "PHONE_REQUIRED": "رقم الهاتف مطلوب",
+      "PHONE_INVALID": "برجاء إدخال رقم هاتف صحيح",
+      "PRICE_MIN": "السعر لا يمكن أن يكون أقل من صفر",
+      "NOTES_MAX": "الملاحظات يجب ألا تتجاوز 500 حرف"
+    },
     "BOOKING": {
       "TITLE": "حجز موعد جديد",
       "SUBTITLE": "إدخال بيانات المريض وتأكيد الفترة المتاحة",
@@ -63,7 +72,8 @@
       "DURATION": "مدة الجلسة",
       "PRICE": "سعر الكشف",
       "NOTES": "ملاحظات",
-      "CLOSE": "إغلاق"
+      "CLOSE": "إغلاق",
+      "customer": "المريض"
     }
   },
   "PAYMENT": {

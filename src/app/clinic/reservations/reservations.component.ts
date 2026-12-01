@@ -21,6 +21,9 @@ import { ReservationService } from './services/reservation.service';
 import { TranslateService } from '@ngx-translate/core';
 import { environment } from 'src/environments/environment.prod';
 import { ReservationStatus } from 'src/app/common/enums/ReservationStatus.enum';
+import { CustomersService } from '../customers/services/customers.service';
+import { FormBuilder, FormGroup, NgForm, Validators } from '@angular/forms';
+import { ClinicProfileService } from 'src/app/profile/clinic-profile/services/clinic-profile.service';
 
 export interface Appointment {
   id: number;
@@ -49,6 +52,7 @@ export interface Doctor {
 export interface NewBookingFormModel {
   doctorId: number;
   date: string;
+  customerId:number|null
   startTime: string;
   patientName: string;
   patientPhone: string;
@@ -80,6 +84,7 @@ newBookingModel: NewBookingFormModel = {
   doctorId: 0,
   date: '',
   startTime: '',
+  customerId:null,
   patientName: '',
   patientPhone: '',
   serviceId: null,
@@ -92,9 +97,31 @@ newBookingModel: NewBookingFormModel = {
 
   private serv = inject(ReservationService);
   private translate = inject(TranslateService);
+  private customerServ=inject(CustomersService)
   private langSub?: Subscription;
   private appointmentsSub?: Subscription;
+  private fb = inject(FormBuilder);
+  private ProfileServ=inject(ClinicProfileService)
+   noWorkingHoursToday = false;
+genders = [
+  { id: 1, arName: 'ذكر', enName: 'Male' },
+  { id: 0, arName: 'أنثى', enName: 'Female' }
+];
 
+bookingForm: FormGroup = this.fb.group({
+  doctorId: [null, Validators.required],
+  customerId: [null, Validators.required],
+  date: ['', Validators.required],
+  startTime: ['', Validators.required],
+  patientName: ['', [Validators.required, Validators.minLength(2)]],
+  patientPhone: ['', [Validators.required, Validators.pattern(/^[0-9+\-\s]{7,15}$/)]],
+  patientAge: [null, [Validators.required, Validators.min(0), Validators.max(120)]],
+  gender: [null, Validators.required],
+  serviceId: [null],
+  serviceName: [''],
+  price: [0, [Validators.min(0)]],
+  notes: ['', [Validators.maxLength(500)]]
+});
   readonly fallbackAvatar = 'assets/images/default-user.png';
 
   doctors: Doctor[] = [];
@@ -138,10 +165,12 @@ newBookingModel: NewBookingFormModel = {
     eventClick: (info) => this.handleEventClick(info),
     datesSet: (arg) => this.onCalendarDateChange(arg)
   };
+  Customers: any;
 
   ngOnInit(): void {
     this.syncCalendarLocale(false);
     this.loadDoctors();
+    this.loadCustomers();
 
     this.langSub = this.translate.onLangChange.subscribe(() => {
       this.syncCalendarLocale(true);
@@ -149,6 +178,13 @@ newBookingModel: NewBookingFormModel = {
       this.getAppointments(true);
       this.refreshDoctorsLabels();
     });
+  }
+  loadCustomers() {
+   this.customerServ.Dropdown().subscribe(result=>{
+    if(result.isSuccess){
+      this.Customers=result.data
+    }
+   })
   }
 
   ngOnDestroy(): void {
@@ -197,8 +233,10 @@ newBookingModel: NewBookingFormModel = {
     };
 
     this.appointmentsSub = this.serv.GetReservationsTable(payload).subscribe({
+
       next: (result: any) => {
         const doctor = this.selectedDoctor;
+      debugger
 
         if (!result?.isSuccess || !doctor) {
           this.refreshCalendarView(
@@ -211,14 +249,14 @@ newBookingModel: NewBookingFormModel = {
           return;
         }
 
-        const responseData = result.data;
+        const responseData = result.data.reservationInfo;
         
 
         const startTime: string | null =
-          result.data[0].scheduleStartTime ;
+          result.data?.schedule.scheduleStartTime ;
 
         const endTime: string | null =
-          result.data[0].scheduleEndTime 
+          result.data?.schedule.scheduleEndTime 
          
 
         const sessionDuration: number =
@@ -227,6 +265,9 @@ newBookingModel: NewBookingFormModel = {
           30;
 
         if (!startTime || !endTime) {
+
+          this.noWorkingHoursToday = true;
+
           this.refreshCalendarView(
             this.dateKey,
             this.calendarOptions.slotMinTime?.toString() ?? '08:00:00',
@@ -234,9 +275,10 @@ newBookingModel: NewBookingFormModel = {
             this.formatDuration(sessionDuration),
             []
           );
-          return;
+          return
+          
         }
-
+this.noWorkingHoursToday = false;
         const bookedList: any[] = Array.isArray(responseData)
           ? responseData
           : Array.isArray(responseData)
@@ -246,8 +288,8 @@ newBookingModel: NewBookingFormModel = {
               : [];
 
         doctor.bookedSlots = bookedList;
-
-        const slots = this.generateTimeSlots(startTime, endTime, sessionDuration);
+   
+        const slots = this.generateTimeSlots(startTime??'08:00:00', endTime??'20:00:00', sessionDuration);
         const currentDate = this.dateKey;
         const durationFormatted = this.formatDuration(sessionDuration);
 
@@ -260,7 +302,7 @@ newBookingModel: NewBookingFormModel = {
 
           if (appointment) {
             return {
-              id: `appointment-${appointment.id}`,
+              id: `appointment-${appointment.reservationId}`,
               title: appointment.patientName,
               medicalFile:appointment.medicalFile ?? (this.translate.instant("noMedicalFile")),
               start: startDate,
@@ -287,10 +329,11 @@ newBookingModel: NewBookingFormModel = {
           };
         });
 
+        debugger;
         this.refreshCalendarView(
           currentDate,
-          this.normalizeFcTime(startTime),
-          this.normalizeFcTime(endTime),
+          this.normalizeFcTime(startTime??'08:00:00'),
+          this.normalizeFcTime(endTime??'20:00:00'),
           durationFormatted,
           slotsResults
         );
@@ -449,6 +492,7 @@ newBookingModel: NewBookingFormModel = {
     this.selectedDoctor = doctor;
     const duration = this.formatDuration(doctor.sessionDuration || 30);
 
+    
     this.calendarOptions = {
       ...this.calendarOptions,
       slotMinTime: doctor.startTime ? this.normalizeFcTime(doctor.startTime) : '08:00:00',
@@ -554,7 +598,7 @@ newBookingModel: NewBookingFormModel = {
 
 handleEventClick(info: EventClickArg): void {
   const props = info.event.extendedProps;
-
+debugger
   if (props['type'] === 'available') {
     const slotDate = (props['date'] as string) || this.dateKey;
     const startTime = (props['startTime'] as string) || '';
@@ -573,13 +617,17 @@ handleEventClick(info: EventClickArg): void {
   this.isDetailsModalOpen = Boolean(this.selectedAppointment);
 }
 
+
+
+
 openNewBookingForSlot(date: string, startTime: string): void {
   if (!this.selectedDoctor) {
     return;
   }
 
-  this.newBookingModel = {
+  this.bookingForm.reset({
     doctorId: this.selectedDoctor.id,
+    customerId: null,
     date,
     startTime,
     patientName: '',
@@ -588,7 +636,7 @@ openNewBookingForSlot(date: string, startTime: string): void {
     serviceName: '',
     price: 0,
     notes: ''
-  };
+  });
 
   this.isNewBookingModalOpen = true;
 }
@@ -596,43 +644,60 @@ openNewBookingForSlot(date: string, startTime: string): void {
 closeNewBookingModal(): void {
   this.isNewBookingModalOpen = false;
   this.isSubmittingBooking = false;
+  this.bookingForm.reset();
 }
 
 submitSlotBooking(): void {
-  if (!this.newBookingModel.patientName.trim() || !this.newBookingModel.patientPhone.trim()) {
+  if (this.bookingForm.invalid) {
+    this.bookingForm.markAllAsTouched();
     return;
   }
 
   this.isSubmittingBooking = true;
+  const raw = this.bookingForm.getRawValue();
 
-  // لو عندك دالة في ReservationService (مثلاً createReservation أو BookAppointment):
-  // بدّل الاسم حسب الميثود الفعلية في ReservationService
-  const bookingPayload = {
-    ...this.newBookingModel,
-    patientName: this.newBookingModel.patientName.trim(),
-    patientPhone: this.newBookingModel.patientPhone.trim()
+  const bookingPayload: NewBookingFormModel = {
+    ...raw,
+    patientName: (raw.patientName || '').trim(),
+    patientPhone: (raw.patientPhone || '').trim()
   };
 
   this.bookingCreated.emit(bookingPayload);
+   
+  var reservation={
 
-  // مثال استدعاء مباشر للـ Service:
-  // this.serv.createReservation(bookingPayload).subscribe({
-  //   next: (res: any) => {
-  //     this.isSubmittingBooking = false;
-  //     if (res?.isSuccess) {
-  //       this.closeNewBookingModal();
-  //       this.getAppointments(true);
-  //     }
-  //   },
-  //   error: () => {
-  //     this.isSubmittingBooking = false;
-  //   }
-  // });
+    date:this.dateKey,
+    StartAt:this.bookingForm.get("startTime")?.value,
+    customerId:this.bookingForm.get("customerId")?.value,
+    clinicId:parseInt(sessionStorage.getItem("SelectedClinic")!),
+    customerName:this.bookingForm.get("patientName")?.value,
+    customerPhone:this.bookingForm.get("patientPhone")?.value,
+    doctorId:this.selectedDoctor.id,
+    customerAge:this.bookingForm.get("patientAge")?.value,
+    customerGender:this.bookingForm.get("gender")?.value,
+    notes:this.bookingForm.get("notes")?.value,
+    source:2
 
-  this.closeNewBookingModal();
-  this.getAppointments(true);
+
+
+
+  }
+  this.ProfileServ.CreateReservation(reservation).subscribe((result)=>{
+    if(result.isSuccess){
+      location.reload();
+    }
+  })
+
 }
 
+// دالة مساعدة للتحقق من ظهور الخطأ لأي حقل
+hasFieldError(controlName: string, errorName?: string): boolean {
+  const control = this.bookingForm.get(controlName);
+  if (!control || !(control.dirty || control.touched)) {
+    return false;
+  }
+  return errorName ? control.hasError(errorName) : control.invalid;
+}
   closeBookingDetails(): void {
     this.isDetailsModalOpen = false;
     this.selectedAppointment = null;
