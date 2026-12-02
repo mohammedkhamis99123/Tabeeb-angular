@@ -77,7 +77,7 @@ export class ReservationInvoiceViewerComponent implements OnInit, OnChanges {
     }
   }
   get resolvedClinicLogo(): string | null|undefined {
-    return this.invoice?.clinicLogo
+    return environment.ImageServer+"/"+ this.invoice?.clinicLogo
   }
 
   loadInvoice(id: number | string): void {

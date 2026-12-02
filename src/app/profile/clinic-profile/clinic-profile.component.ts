@@ -218,7 +218,7 @@ generateBookingDays(offers: DailyOfferDto[] = []): void {
 
     const dateKey = this.formatDateKey(date);
     const offer = offersMap.get(dateKey);
-
+    debugger
     const originalPrice = offer?.originalPrice ?? 0;
     const finalPrice = offer?.finalPrice ?? originalPrice;
     const discountPercentage = offer?.discountPercentage ?? 0;
