@@ -2,6 +2,26 @@
   "404": "404",
   "500": "500",
   "503": "503",
+  
+  "INVOICE": {
+    "TITLE": "Booking Invoice",
+    "LOADING": "Loading invoice...",
+    "LOAD_ERROR": "Failed to load invoice details.",
+    "RETRY": "Retry",
+    "PRINT": "Print",
+    "DOCTOR": "Doctor",
+    "RESERVATION_NO": "Reservation #",
+    "DATE": "Date",
+    "TIME": "Time",
+    "CUSTOMER_NAME": "Patient Name",
+    "CUSTOMER_AGE": "Age",
+    "CREATOR_NAME": "Customer",
+    "AMOUNT_BEFORE_DISCOUNT": "Subtotal",
+    "DISCOUNT": "Discount",
+    "PAID_AMOUNT": "Paid Amount",
+    "REMAIN_AMOUNT": "Remaining Amount"
+  }
+,
   "PAYMENT": {
     "VERIFYING_TITLE": "Verifying payment...",
     "VERIFYING_DESC": "Please wait a moment and do not close the page until the transaction is confirmed with the payment gateway.",
@@ -34,6 +54,22 @@
       "PHONE_INVALID": "Please enter a valid phone number",
       "PRICE_MIN": "Price cannot be negative",
       "NOTES_MAX": "Notes cannot exceed 500 characters"
+    },
+    "VITALS": {
+      "ADD_BTN": "Vital Signs",
+      "TITLE": "Record Patient Vital Signs",
+      "SAVE": "Save Vitals",
+      "TEMPERATURE": "Temperature (°C)",
+      "SYSTOLIC_BP": "Systolic BP",
+      "DIASTOLIC_BP": "Diastolic BP",
+      "HEART_RATE": "Heart Rate (bpm)",
+      "OXYGEN": "Oxygen Saturation (SpO2 %)",
+      "BLOOD_SUGAR": "Blood Sugar (mg/dL)",
+      "WEIGHT": "Weight (kg)",
+      "HEIGHT": "Height (cm)",
+      "BMI": "Body Mass Index (BMI)",
+      "TEMP_RANGE": "Temperature must be between 30 and 45 °C",
+      "VIEW_BTN": "View Vitals"
     },
     "BOOKING": {
       "TITLE": "New Appointment",
@@ -92,7 +128,9 @@
       "PRICE": "Consultation Fee",
       "NOTES": "Notes",
       "CLOSE": "Close",
-      "customer": "Patient"
+      "customer": "Patient",
+      "GENDER": "Gender",
+      "Age": "ِAge"
     }
   },
   "dashboard": "Dashboard",

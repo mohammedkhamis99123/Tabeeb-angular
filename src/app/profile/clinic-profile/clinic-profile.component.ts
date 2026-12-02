@@ -62,6 +62,7 @@ export class ClinicProfileComponent implements OnInit {
   isUserMenuOpen = false;
   store: any;
   currentPrice!: number;
+  activateOnlineBooking!: boolean;
 
 
 
@@ -89,6 +90,7 @@ actRoute.paramMap.subscribe((result)=>{
       this.clinic=result.data;
       console.log(result.data);
       
+      this.activateOnlineBooking=this.clinic.activateOnlineBooking
       this.clinic.logoPath=environment.ImageServer+"/"+this.clinic.logoPath
        this.clinic.bannerPath=environment.ImageServer+"/"+this.clinic.bannerPath
 

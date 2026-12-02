@@ -148,6 +148,7 @@
       </ng-template>
 
       <button
+      *ngIf="activateOnlineBooking"
         type="button"
         class="btn-primary nav-book-btn"
         (click)="scrollToBooking()"
@@ -473,6 +474,7 @@
           </div>
 
           <button
+          *ngIf="activateOnlineBooking"
             type="button"
             (click)="selectDoctor(doctor); scrollToBooking()"
             class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] active:scale-[0.98] text-white text-xs sm:text-sm font-bold shadow-sm shadow-[#0284C7]/25 transition-all cursor-pointer shrink-0"
@@ -515,7 +517,7 @@
 
 
 <!-- ================= BOOKING STEPPER ================= -->
-<section class="section booking-section" id="booking">
+<section class="section booking-section" id="booking" *ngIf="activateOnlineBooking">
   <div class="container">
 
     <div class="booking-header">
@@ -1292,6 +1294,7 @@
 
 <!-- ================= FLOATING BOOKING BUTTON ================= -->
 <button
+*ngIf="activateOnlineBooking"
   class="floating-booking"
   type="button"
   (click)="scrollToBooking()"

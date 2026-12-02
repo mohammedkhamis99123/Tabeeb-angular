@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from 'src/environments/environment.prod';
+import { CreatePatientVitalPayload } from '../models/BookingForm.model';
 
 @Injectable({
   providedIn: 'root'
@@ -17,5 +18,14 @@ export class ReservationService {
 
      GetReservationsTable(payload:any){
     return this.http.post(`${environment.ServerUrl}/Reservation`,payload)
+   }
+
+   CreateVital(payload:CreatePatientVitalPayload){
+        return this.http.post(`${environment.ServerUrl}/PatientVital`,payload)
+
+   }
+    GetVital(id:number){
+        return this.http.get(`${environment.ServerUrl}/PatientVital/${id}`)
+
    }
 }

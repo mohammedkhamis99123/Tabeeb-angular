@@ -1,0 +1,62 @@
+<div class="rating-page" dir="rtl">
+  <div class="rating-card">
+    <!-- Header -->
+    <div class="rating-header">
+      <span class="badge">تم إصدار الوصفة الطبية</span>
+      <h1>كيف كانت تجربتك اليوم؟</h1>
+      <p class="subtitle">
+        د. أحمد منصور · عيادة الباطنة · وصفة #RX-2049
+      </p>
+    </div>
+
+    <form (ngSubmit)="submitRating()" *ngIf="!isSubmitted">
+      <!-- Primary Rating -->
+      <div class="rating-section">
+        <label class="section-label">التقييم العام للزيارة وشرح الوصفة</label>
+        <div class="stars-row" role="radiogroup" aria-label="التقييم العام">
+          <button
+            type="button"
+            class="star-btn"
+            *ngFor="let star of [1, 2, 3, 4, 5]"
+            [class.active]="star <= selectedRating"
+            (click)="setRating(star)"
+            [attr.aria-label]="star + ' من 5'">
+            ★
+          </button>
+        </div>
+        <div class="rating-hint" *ngIf="selectedRating > 0">
+          {{ ratingLabels[selectedRating] }}
+        </div>
+      </div>
+
+ 
+      <!-- Optional Comment -->
+      <div class="rating-section">
+        <label for="feedbackComment" class="section-label">ملاحظات إضافية</label>
+        <textarea
+          id="feedbackComment"
+          rows="3"
+          maxlength="400"
+          placeholder="شاركنا أي ملاحظة حول وضوح الجرعات أو تجربتك العامة..."
+          [(ngModel)]="comment"
+          name="comment"></textarea>
+        <div class="char-counter">{{ comment.length }} / 400</div>
+      </div>
+
+      <!-- Submit -->
+      <button
+        type="submit"
+        class="submit-btn"
+        [disabled]="selectedRating === 0 || isSubmitting">
+        {{ isSubmitting ? 'جاري الإرسال...' : 'إرسال التقييم' }}
+      </button>
+    </form>
+
+    <!-- Thank You State -->
+    <div class="thank-you-state" *ngIf="isSubmitted">
+      <div class="check-icon">✓</div>
+      <h2>شكراً لمشاركتك تقييمك</h2>
+      <p>ملاحظاتك تساعدنا على تحسين جودة الرعاية وتوضيح الإرشادات العلاجية.</p>
+    </div>
+  </div>
+</div>

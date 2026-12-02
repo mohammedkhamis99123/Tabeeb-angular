@@ -7,13 +7,13 @@
       <p>{{ 'RESERVATIONS.HEADER.SUBTITLE' | translate }}</p>
     </div>
 
-    <button
+    <a
       class="btn-primary"
       type="button"
-      (click)="onNewBookingClick()">
+      >
       <i class="bi bi-plus-lg"></i>
       <span>{{ 'RESERVATIONS.HEADER.NEW_BOOKING' | translate }}</span>
-    </button>
+  </a>
   </header>
 
   <!-- Statistics Grid -->
@@ -63,7 +63,7 @@
   </section>
 
   <!-- Main Schedule Workspace -->
-  <main class="main-card">
+  <main class="main-card" id="RESERVATIONS">
     <div class="section-header">
       <div>
         <h3>{{ 'RESERVATIONS.DOCTORS.TITLE' | translate }}</h3>
@@ -148,6 +148,12 @@
          
           <span><i class="legend-dot available"></i>{{ 'RESERVATIONS.CALENDAR.AVAILABLE' | translate }}</span>
         </div>
+        <input
+  type="date"
+  dir="ltr"
+  class="form-input date-picker-input"
+  [value]="selectedDate"
+  (change)="onDatePickerChange($any($event.target).value)" />
       </div>
 
       <div class="calendar-wrapper">
@@ -273,7 +279,7 @@
         class="modal-close"
         [attr.aria-label]="'RESERVATIONS.MODAL.CLOSE_ARIA' | translate"
         (click)="closeNewBookingModal()">
-        <i class="bi bi-x-lg"></i>
+        <i class="fa-solid fa-xmark"></i>
       </button>
     </div>
 
@@ -431,5 +437,230 @@
     </button>
   </div>
 </form>
+  </div>
+</div>
+
+<div
+  class="modal-overlay"
+  *ngIf="isVitalsModalOpen && selectedVitalsAppointment"
+  (click)="closeVitalsModal()">
+  <div
+    class="appointment-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="vitals-modal-title"
+    (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <div>
+        <h3 id="vitals-modal-title">{{ 'RESERVATIONS.VITALS.TITLE' | translate }}</h3>
+        <p>{{ selectedVitalsAppointment.patientName }} — #{{ selectedVitalsAppointment.reservationId }}</p>
+      </div>
+
+      <button
+        type="button"
+        class="modal-close"
+        [attr.aria-label]="'RESERVATIONS.MODAL.CLOSE_ARIA' | translate"
+        (click)="closeVitalsModal()">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <form [formGroup]="vitalsForm" (ngSubmit)="submitVitals()" class="modal-body" novalidate>
+      <div class="details-grid">
+        <div class="detail-item">
+          <span>{{ 'RESERVATIONS.BOOKING.PATIENT_NAME' | translate }}</span>
+          <strong>{{ selectedVitalsAppointment.customerName }}</strong>
+        </div>
+
+        <div class="detail-item">
+          <span>{{ 'RESERVATIONS.BOOKING.DATE' | translate }}</span>
+          <strong dir="ltr">{{ selectedVitalsAppointment.date || dateKey }}</strong>
+        </div>
+
+        <div class="detail-item">
+          <span>{{ 'RESERVATIONS.MODAL.TIME' | translate }}</span>
+          <strong dir="ltr">{{ selectedVitalsAppointment.startTime }}</strong>
+        </div>
+
+        <!-- درجة الحرارة -->
+        <div class="detail-item">
+          <label for="temperature">{{ 'RESERVATIONS.VITALS.TEMPERATURE' | translate }} *</label>
+          <input
+            id="temperature"
+            type="number"
+            step="0.1"
+            dir="ltr"
+            placeholder="37.5"
+            class="form-input"
+            formControlName="temperature"
+            [class.is-invalid]="hasVitalsError('temperature')" />
+          <small class="validation-error" *ngIf="hasVitalsError('temperature', 'required')">
+            {{ 'REQUIRED' | translate }}
+          </small>
+          <small class="validation-error" *ngIf="hasVitalsError('temperature', 'min') || hasVitalsError('temperature', 'max')">
+            {{ 'RESERVATIONS.VITALS.TEMP_RANGE' | translate }}
+          </small>
+        </div>
+
+        <!-- الضغط الانقباضي -->
+        <div class="detail-item">
+          <label for="systolicBP">{{ 'RESERVATIONS.VITALS.SYSTOLIC_BP' | translate }} *</label>
+          <input
+            id="systolicBP"
+            type="number"
+            dir="ltr"
+            placeholder="120"
+            class="form-input"
+            formControlName="systolicBP"
+            [class.is-invalid]="hasVitalsError('systolicBP')" />
+          <small class="validation-error" *ngIf="hasVitalsError('systolicBP', 'required')">
+            {{ 'REQUIRED' | translate }}
+          </small>
+        </div>
+
+        <!-- الضغط الانبساطي -->
+        <div class="detail-item">
+          <label for="diastolicBP">{{ 'RESERVATIONS.VITALS.DIASTOLIC_BP' | translate }} *</label>
+          <input
+            id="diastolicBP"
+            type="number"
+            dir="ltr"
+            placeholder="80"
+            class="form-input"
+            formControlName="diastolicBP"
+            [class.is-invalid]="hasVitalsError('diastolicBP')" />
+          <small class="validation-error" *ngIf="hasVitalsError('diastolicBP', 'required')">
+            {{ 'REQUIRED' | translate }}
+          </small>
+        </div>
+
+        <!-- نبضات القلب -->
+        <div class="detail-item">
+          <label for="heartRate">{{ 'RESERVATIONS.VITALS.HEART_RATE' | translate }} *</label>
+          <input
+            id="heartRate"
+            type="number"
+            dir="ltr"
+            placeholder="75"
+            class="form-input"
+            formControlName="heartRate"
+            [class.is-invalid]="hasVitalsError('heartRate')" />
+          <small class="validation-error" *ngIf="hasVitalsError('heartRate', 'required')">
+            {{ 'REQUIRED' | translate }}
+          </small>
+        </div>
+
+        <!-- نسبة الأكسجين -->
+        <div class="detail-item">
+          <label for="oxygenSaturation">{{ 'RESERVATIONS.VITALS.OXYGEN' | translate }} *</label>
+          <input
+            id="oxygenSaturation"
+            type="number"
+            dir="ltr"
+            placeholder="98"
+            class="form-input"
+            formControlName="oxygenSaturation"
+            [class.is-invalid]="hasVitalsError('oxygenSaturation')" />
+          <small class="validation-error" *ngIf="hasVitalsError('oxygenSaturation', 'required')">
+            {{ 'REQUIRED' | translate }}
+          </small>
+        </div>
+
+        <!-- نسبة السكر في الدم -->
+        <div class="detail-item">
+          <label for="bloodSugar">{{ 'RESERVATIONS.VITALS.BLOOD_SUGAR' | translate }} *</label>
+          <input
+            id="bloodSugar"
+            type="number"
+            step="0.1"
+            dir="ltr"
+            placeholder="100"
+            class="form-input"
+            formControlName="bloodSugar"
+            [class.is-invalid]="hasVitalsError('bloodSugar')" />
+          <small class="validation-error" *ngIf="hasVitalsError('bloodSugar', 'required')">
+            {{ 'REQUIRED' | translate }}
+          </small>
+        </div>
+
+        <!-- الوزن (كجم) -->
+        <div class="detail-item">
+          <label for="weight">{{ 'RESERVATIONS.VITALS.WEIGHT' | translate }} *</label>
+          <input
+            id="weight"
+            type="number"
+            step="0.1"
+            dir="ltr"
+            placeholder="70"
+            class="form-input"
+            formControlName="weight"
+            [class.is-invalid]="hasVitalsError('weight')" />
+          <small class="validation-error" *ngIf="hasVitalsError('weight', 'required')">
+            {{ 'REQUIRED' | translate }}
+          </small>
+        </div>
+
+        <!-- الطول (سم) -->
+        <div class="detail-item">
+          <label for="height">{{ 'RESERVATIONS.VITALS.HEIGHT' | translate }} *</label>
+          <input
+            id="height"
+            type="number"
+            step="0.1"
+            dir="ltr"
+            placeholder="175"
+            class="form-input"
+            formControlName="height"
+            [class.is-invalid]="hasVitalsError('height')" />
+          <small class="validation-error" *ngIf="hasVitalsError('height', 'required')">
+            {{ 'REQUIRED' | translate }}
+          </small>
+        </div>
+
+        <!-- مؤشر كتلة الجسم BMI -->
+        <div class="detail-item">
+          <label for="bmi">{{ 'RESERVATIONS.VITALS.BMI' | translate }}</label>
+          <input
+            id="bmi"
+            type="number"
+            step="0.01"
+            dir="ltr"
+            class="form-input"
+            formControlName="bmi"
+             />
+        </div>
+
+        <!-- ملاحظات الممرضة -->
+        <div class="detail-item full-span">
+          <label for="vitalNotes">{{ 'RESERVATIONS.MODAL.NOTES' | translate }}</label>
+          <textarea
+            id="vitalNotes"
+            rows="2"
+            maxlength="500"
+            class="form-input"
+            formControlName="notes"
+            [class.is-invalid]="hasVitalsError('notes')"></textarea>
+          <small class="validation-error" *ngIf="hasVitalsError('notes', 'maxlength')">
+            {{ 'RESERVATIONS.VALIDATION.NOTES_MAX' | translate }}
+          </small>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button
+          type="button"
+          class="btn-secondary"
+          (click)="closeVitalsModal()">
+          {{ 'RESERVATIONS.MODAL.CLOSE' | translate }}
+        </button>
+
+        <button
+          type="submit"
+          class="btn-primary"
+          [disabled]="isSubmittingVitals">
+          <span>{{ 'RESERVATIONS.VITALS.SAVE' | translate }}</span>
+        </button>
+      </div>
+    </form>
   </div>
 </div>

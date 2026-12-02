@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import {
   CalendarOptions,
+  DatesSetArg,
   EventClickArg,
   EventContentArg,
   EventInput
@@ -24,49 +25,10 @@ import { ReservationStatus } from 'src/app/common/enums/ReservationStatus.enum';
 import { CustomersService } from '../customers/services/customers.service';
 import { FormBuilder, FormGroup, NgForm, Validators } from '@angular/forms';
 import { ClinicProfileService } from 'src/app/profile/clinic-profile/services/clinic-profile.service';
+import { Appointment, AvailableSlotPayload, CreatePatientVitalPayload, Doctor, NewBookingFormModel } from './models/BookingForm.model';
+import Swal from 'sweetalert2';
 
-export interface Appointment {
-  id: number;
-  startTime: string;
-  customerName: string;
-  customerPhone: string;
-  patientImage?: string;
-  serviceName: string;
-  status: ReservationStatus;
-  amount: number;
-  notes?: string;
-  medicalFile:number|null
-}
 
-export interface Doctor {
-  id: number;
-  name: string;
-  specialization: string;
-  image: string;
-  startTime: string | null;
-  endTime: string | null;
-  sessionDuration: number;
-  bookedSlots?: Appointment[];
-  reservationsCount: number;
-}
-export interface NewBookingFormModel {
-  doctorId: number;
-  date: string;
-  customerId:number|null
-  startTime: string;
-  patientName: string;
-  patientPhone: string;
-  serviceId?: number | null;
-  serviceName: string;
-  price: number;
-  notes: string;
-}
-
-export interface AvailableSlotPayload {
-  doctor: Doctor;
-  date: string;
-  startTime: string;
-}
 
 @Component({
   selector: 'app-appointments',
@@ -79,6 +41,12 @@ export class ReservationsComponent implements OnInit, OnDestroy {
 
 isNewBookingModalOpen = false;
 isSubmittingBooking = false;
+
+
+isVitalsModalOpen = false;
+isSubmittingVitals = false;
+selectedVitalsAppointment: any = null;
+
 
 newBookingModel: NewBookingFormModel = {
   doctorId: 0,
@@ -107,7 +75,19 @@ genders = [
   { id: 1, arName: 'ذكر', enName: 'Male' },
   { id: 0, arName: 'أنثى', enName: 'Female' }
 ];
-
+vitalsForm: FormGroup = this.fb.group({
+  reservationId: [null, [Validators.required, Validators.min(1)]],
+  temperature: [null, [Validators.required, Validators.min(30), Validators.max(45)]],
+  systolicBP: [null, [Validators.required, Validators.min(50), Validators.max(260)]],
+  diastolicBP: [null, [Validators.required, Validators.min(30), Validators.max(180)]],
+  heartRate: [null, [Validators.required, Validators.min(25), Validators.max(240)]],
+  oxygenSaturation: [null, [Validators.required, Validators.min(50), Validators.max(100)]],
+  bloodSugar: [null, [Validators.required, Validators.min(20), Validators.max(900)]],
+  weight: [null, [Validators.required, Validators.min(1), Validators.max(400)]],
+  height: [null, [Validators.required, Validators.min(30), Validators.max(260)]],
+  bmi: [{ value: null }],
+  notes: ['', [Validators.maxLength(500)]]
+});
 bookingForm: FormGroup = this.fb.group({
   doctorId: [null, Validators.required],
   customerId: [null, Validators.required],
@@ -199,6 +179,7 @@ bookingForm: FormGroup = this.fb.group({
     if (!this.isCalendarInitialized) {
       this.isCalendarInitialized = true;
       this.dateKey = newDateKey;
+      this.selectedDate = newDateKey;
       return;
     }
 
@@ -227,6 +208,7 @@ bookingForm: FormGroup = this.fb.group({
     this.lastFetchedKey = requestKey;
     this.appointmentsSub?.unsubscribe();
 
+
     const payload = {
       doctorId: this.selectedDoctor.id,
       date: this.dateKey
@@ -236,9 +218,10 @@ bookingForm: FormGroup = this.fb.group({
 
       next: (result: any) => {
         const doctor = this.selectedDoctor;
-      debugger
+      
 
         if (!result?.isSuccess || !doctor) {
+  
           this.refreshCalendarView(
             this.dateKey,
             this.calendarOptions.slotMinTime?.toString() ?? '08:00:00',
@@ -248,6 +231,8 @@ bookingForm: FormGroup = this.fb.group({
           );
           return;
         }
+            this.selectedDoctor.reservationsCount=result.data.reservationInfo
+              .filter((a:any)=>a.doctorId==this.selectedDoctor.id).length
 
         const responseData = result.data.reservationInfo;
         
@@ -561,6 +546,44 @@ this.noWorkingHoursToday = false;
     name.className = 'patient-name';
     name.textContent = appointment.customerName;
 
+
+const vital = document.createElement('div');
+vital.className = 'patient-vital';
+
+const btnText = this.translate.instant('RESERVATIONS.VITALS.ADD_BTN');
+
+if(!appointment.patientVitalId){
+  const btnText = this.translate.instant('RESERVATIONS.VITALS.ADD_BTN');
+vital.innerHTML = `
+  <button type="button" class="btn-vitals">
+    <i class="fa-solid fa-heart-pulse"></i>
+    <span>${btnText}</span>
+  </button>
+`;
+}else{
+  const btnText = this.translate.instant('RESERVATIONS.VITALS.VIEW_BTN');
+  vital.innerHTML = `
+  <button type="button" class="btn-vitals">
+    <i class="fa-solid fa-heart-pulse"></i>
+    <span>${btnText}</span>
+  </button>`
+}
+
+
+const btn = vital.querySelector('.btn-vitals') as HTMLButtonElement | null;
+if (btn) {
+  btn.addEventListener('click', (e: MouseEvent) => {
+    // منع تشغيل eventClick الخاص بالكالندر نفسه حتى يفتح مودال المؤشرات فقط
+    e.stopPropagation();
+    e.preventDefault();
+    this.openVitalsModal(appointment);
+  });
+}
+
+// ثم أضف vital إلى عنصر الكارت أو الحاوية الرئيسية:
+
+    
+
     
     const medicalFile = document.createElement('div');
     medicalFile.className = 'patient-name';
@@ -587,11 +610,30 @@ this.noWorkingHoursToday = false;
     status.className = 'appointment-status-badge';
     status.textContent = this.getStatusName(appointment.status);
 
+    
+if(appointment.status==ReservationStatus.Confirmed){
+  card.classList.add("Status-Confirmed")
+}else if(appointment.status==ReservationStatus.Completed){
+    card.classList.add("Status-completed")
+} 
+else if(appointment.status==ReservationStatus.Expired){
+    card.classList.add("Status-Expired")
+} 
+else if(appointment.status==ReservationStatus.canceled){
+    card.classList.add("Status-Cancelled")
+} 
+
+
+
+   
+
     footerRow.appendChild(time);
     footerRow.appendChild(status);
 
     card.appendChild(topRow);
     card.appendChild(footerRow);
+    card.appendChild(vital)
+
 
     return { domNodes: [card] };
   }
@@ -684,7 +726,8 @@ submitSlotBooking(): void {
   }
   this.ProfileServ.CreateReservation(reservation).subscribe((result)=>{
     if(result.isSuccess){
-      location.reload();
+      //location.reload();
+           this.onDatePickerChange(this.selectedDate)
     }
   })
 
@@ -720,6 +763,7 @@ hasFieldError(controlName: string, errorName?: string): boolean {
     const key = statusKeys[String(status)];
     return key ? this.t(key) : '';
   }
+  
 
   getStatusClass(status: ReservationStatus | undefined): string {
     return `status-${status}`;
@@ -789,7 +833,162 @@ hasFieldError(controlName: string, errorName?: string): boolean {
   }
 
   get isRtl(): boolean {
-    const lang = (this.translate.currentLang || this.translate.defaultLang || 'ar').toLowerCase();
+    const lang = this.translate.currentLang
     return lang === 'ar' || lang === 'ae';
   }
+
+selectedDate: string = new Date().toISOString().slice(0, 10); // YYYY-MM-DD
+
+
+// لو كان عندك datesSet، زامن selectedDate معه بدون عمل لوب
+onDatesSet(arg: DatesSetArg): void {
+  const formatted = this.formatDateKey(arg.start);
+  if (formatted && formatted !== this.dateKey) {
+    this.dateKey = formatted;
+    this.selectedDate = formatted;
+    this.getAppointments(true);
+  }
+}
+
+private formatDateKey(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+onDatePickerChange(newDateStr: string): void {
+  if (!newDateStr || newDateStr === this.dateKey) {
+    return;
+  }
+
+  this.selectedDate = newDateStr;
+  this.dateKey = newDateStr;
+
+  const calendarApi = this.calendarComponent?.getApi();
+  if (calendarApi) {
+    calendarApi.gotoDate(newDateStr);
+  }
+
+  this.getAppointments();
+}
+
+// استدعِ setupBmiAutoCalculation() مرة واحدة في ngOnInit أو constructor
+setupBmiAutoCalculation(): void {
+  const weightCtrl = this.vitalsForm.get('weight');
+  const heightCtrl = this.vitalsForm.get('height');
+  const bmiCtrl = this.vitalsForm.get('bmi');
+
+  const recalc = () => {
+    const weight = Number(weightCtrl?.value);
+    const heightCm = Number(heightCtrl?.value);
+
+    if (weight > 0 && heightCm > 0) {
+      const heightMeters = heightCm / 100;
+      const bmiValue = Number((weight / (heightMeters * heightMeters)).toFixed(2));
+      bmiCtrl?.setValue(bmiValue, { emitEvent: false });
+    } else {
+      bmiCtrl?.setValue(null, { emitEvent: false });
+    }
+  };
+
+  weightCtrl?.valueChanges.subscribe(recalc);
+  heightCtrl?.valueChanges.subscribe(recalc);
+}
+
+openVitalsModal(appointment: any): void {
+  const reservationId = appointment?.reservationId ?? appointment?.id ?? null;
+  if (!reservationId) {
+    return;
+  }
+  this.selectedVitalsAppointment = appointment;
+
+  if(appointment.patientVitalId){
+    this.serv.GetVital(appointment.patientVitalId).subscribe((result:any)=>{
+      if(result.isSuccess){
+        this.vitalsForm.reset({
+    reservationId:appointment.reservationId,
+    temperature: result.data.temperature,
+    systolicBP: result.data.systolicBP,
+    diastolicBP: result.data.diastolicBP,
+    heartRate: result.data.heartRate,
+    oxygenSaturation: result.data.oxygenSaturation,
+    bloodSugar: result.data.bloodSugar,
+    weight: result.data.weight,
+    height: result.data.height,
+    bmi: result.data.bmi,
+    notes: result.data.notes
+  });
+      }
+    })
+  }else{
+  this.vitalsForm.reset({
+    reservationId:appointment.reservationId,
+    temperature: null,
+    systolicBP: null,
+    diastolicBP: null,
+    heartRate: null,
+    oxygenSaturation: null,
+    bloodSugar: null,
+    weight: null,
+    height: null,
+    bmi: null,
+    notes: ''
+  });
+  }
+
+
+
+
+  this.isVitalsModalOpen = true;
+}
+
+closeVitalsModal(): void {
+  this.isVitalsModalOpen = false;
+  this.isSubmittingVitals = false;
+  this.selectedVitalsAppointment = null;
+}
+
+hasVitalsError(controlName: string, errorName?: string): boolean {
+  const control = this.vitalsForm.get(controlName);
+  if (!control || !(control.dirty || control.touched)) {
+    return false;
+  }
+  return errorName ? control.hasError(errorName) : control.invalid;
+}
+
+submitVitals(): void {
+  if (this.vitalsForm.invalid) {
+    this.vitalsForm.markAllAsTouched();
+    return;
+  }
+
+  this.isSubmittingVitals = true;
+  const raw = this.vitalsForm.getRawValue();
+
+  const payload: CreatePatientVitalPayload = {
+    reservationId: Number(raw.reservationId),
+    temperature: raw.temperature !== null ? Number(raw.temperature) : null,
+    systolicBP: raw.systolicBP !== null ? Number(raw.systolicBP) : null,
+    diastolicBP: raw.diastolicBP !== null ? Number(raw.diastolicBP) : null,
+    heartRate: raw.heartRate !== null ? Number(raw.heartRate) : null,
+    oxygenSaturation: raw.oxygenSaturation !== null ? Number(raw.oxygenSaturation) : null,
+    bloodSugar: raw.bloodSugar !== null ? Number(raw.bloodSugar) : null,
+    weight: raw.weight !== null ? Number(raw.weight) : null,
+    height: raw.height !== null ? Number(raw.height) : null,
+    bmi: raw.bmi !== null ? Number(raw.bmi) : null,
+    notes: (raw.notes ?? '').trim() || null
+  };
+
+   this.serv.CreateVital(payload).subscribe({
+     next: () => {
+       this.isSubmittingVitals = false;
+       this.closeVitalsModal();
+       this.onDatePickerChange(this.selectedDate)
+       Swal.fire({ icon: 'success', title: 'تم حفظ المؤشرات الحيوية بنجاح' });
+     },
+     error: () => {
+       this.isSubmittingVitals = false;
+     }
+   });
+}
 }

@@ -47,7 +47,8 @@ export interface ClinicProfileDto {
   doctors: ClinicDoctorDto[];
   offers:OfferDto[],
  ownerEmail:string,
- doctorCount:number
+ doctorCount:number,
+ activateOnlineBooking:boolean
 
  reservationsCount:number,
 

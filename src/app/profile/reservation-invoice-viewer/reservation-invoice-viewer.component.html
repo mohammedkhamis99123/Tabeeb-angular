@@ -1,0 +1,107 @@
+<div class="invoice-wrapper" [attr.dir]="isRtl ? 'rtl' : 'ltr'">
+  <div class="invoice-state" *ngIf="isLoading">
+    <div class="spinner"></div>
+    <span>{{ 'INVOICE.LOADING' | translate }}</span>
+  </div>
+
+  <div class="invoice-state error" *ngIf="!isLoading && errorMessage">
+    <span>{{ errorMessage }}</span>
+    <button
+      type="button"
+      class="btn-retry"
+      *ngIf="reservationId"
+      (click)="loadInvoice(reservationId)">
+      {{ 'INVOICE.RETRY' | translate }}
+    </button>
+  </div>
+
+  <div class="invoice-sheet" *ngIf="!isLoading && invoice as inv">
+    <div class="invoice-actions no-print">
+      <button type="button" class="btn-print" (click)="printHtml()">
+        <i class="fa-solid fa-print"></i>
+        <span>{{ 'INVOICE.PRINT' | translate }}</span>
+      </button>
+    </div>
+
+    <!-- شريط الشعارات: لوجو المنصة + لوجو العيادة -->
+    <div class="brand-logos-bar" >
+      <div class="logo-box" >
+        <img src="../../../assets/images/Logo.jpg" alt="Platform Logo" class="brand-logo" />
+      </div>
+
+      <div class="logo-divider" *ngIf="resolvedClinicLogo"></div>
+
+      <div class="logo-box" *ngIf="resolvedClinicLogo">
+        <img [src]="resolvedClinicLogo" [alt]="inv.clinicName" class="brand-logo" />
+      </div>
+    </div>
+
+    <!-- رأس الفاتورة -->
+    <header class="invoice-header">
+      <div>
+        <h2 class="clinic-name">{{ inv.clinicName }}</h2>
+        <p class="meta-line" *ngIf="inv.doctorName">
+          {{ 'INVOICE.DOCTOR' | translate }}: <strong>{{ inv.doctorName }}</strong>
+        </p>
+      </div>
+
+      <div class="invoice-meta-box">
+        <div class="invoice-badge">{{ 'INVOICE.TITLE' | translate }}</div>
+        <div class="meta-row">
+          <span>{{ 'INVOICE.RESERVATION_NO' | translate }}</span>
+          <strong dir="ltr">#{{ inv.reservationId }}</strong>
+        </div>
+        <div class="meta-row">
+          <span>{{ 'INVOICE.DATE' | translate }}</span>
+          <strong dir="ltr">{{ inv.date }}</strong>
+        </div>
+        <div class="meta-row">
+          <span>{{ 'INVOICE.TIME' | translate }}</span>
+          <strong dir="ltr">{{ inv.time }}</strong>
+        </div>
+      </div>
+    </header>
+
+    <!-- بيانات المريض والعميل -->
+    <section class="party-grid">
+      <div class="party-card">
+        <span class="party-label">{{ 'INVOICE.CUSTOMER_NAME' | translate }}</span>
+        <strong class="party-value">{{ inv.customerName }}</strong>
+        <p class="meta-line" *ngIf="inv.customerPhone" dir="ltr">{{ inv.customerPhone }}</p>
+      </div>
+
+      <div class="party-card" *ngIf="inv.customerAge != null">
+        <span class="party-label">{{ 'INVOICE.CUSTOMER_AGE' | translate }}</span>
+        <strong class="party-value">{{ inv.customerAge }}</strong>
+      </div>
+
+      <div class="party-card" *ngIf="inv.creatorName">
+        <span class="party-label">{{ 'INVOICE.CREATOR_NAME' | translate }}</span>
+        <strong class="party-value">{{ inv.creatorName }}</strong>
+      </div>
+    </section>
+
+    <!-- ملخص المبالغ -->
+    <section class="totals-box">
+      <div class="total-row">
+        <span>{{ 'INVOICE.AMOUNT_BEFORE_DISCOUNT' | translate }}</span>
+        <strong dir="ltr">{{ inv.amount | number:'1.2-2' }}</strong>
+      </div>
+
+      <div class="total-row">
+        <span>{{ 'INVOICE.DISCOUNT' | translate }}</span>
+        <strong dir="ltr">-{{ inv.dicountAmount | number:'1.2-2' }}</strong>
+      </div>
+
+      <div class="total-row grand-total">
+        <span>{{ 'INVOICE.PAID_AMOUNT' | translate }}</span>
+        <strong dir="ltr">{{ inv.paidAmount | number:'1.2-2' }}</strong>
+      </div>
+
+      <div class="total-row">
+        <span>{{ 'INVOICE.REMAIN_AMOUNT' | translate }}</span>
+        <strong dir="ltr">{{ inv.remainAmount | number:'1.2-2' }}</strong>
+      </div>
+    </section>
+  </div>
+</div>
