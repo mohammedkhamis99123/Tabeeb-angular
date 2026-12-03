@@ -1,10 +1,12 @@
 import {
+  ChangeDetectorRef,
   Component,
   EventEmitter,
   inject,
   OnDestroy,
   OnInit,
   Output,
+  viewChild,
   ViewChild
 } from '@angular/core';
 import {
@@ -23,10 +25,11 @@ import { TranslateService } from '@ngx-translate/core';
 import { environment } from 'src/environments/environment.prod';
 import { ReservationStatus } from 'src/app/common/enums/ReservationStatus.enum';
 import { CustomersService } from '../customers/services/customers.service';
-import { FormBuilder, FormGroup, NgForm, Validators } from '@angular/forms';
+import { FormArray, FormBuilder, FormGroup, NgForm, Validators } from '@angular/forms';
 import { ClinicProfileService } from 'src/app/profile/clinic-profile/services/clinic-profile.service';
 import { Appointment, AvailableSlotPayload, CreatePatientVitalPayload, Doctor, NewBookingFormModel } from './models/BookingForm.model';
 import Swal from 'sweetalert2';
+import { NgxCustomModalComponent } from 'ngx-custom-modal';
 
 
 
@@ -70,6 +73,7 @@ newBookingModel: NewBookingFormModel = {
   private appointmentsSub?: Subscription;
   private fb = inject(FormBuilder);
   private ProfileServ=inject(ClinicProfileService)
+  private cdr=inject(ChangeDetectorRef)
    noWorkingHoursToday = false;
 genders = [
   { id: 1, arName: 'ذكر', enName: 'Male' },
@@ -146,6 +150,12 @@ bookingForm: FormGroup = this.fb.group({
     datesSet: (arg) => this.onCalendarDateChange(arg)
   };
   Customers: any;
+  isLoading!: boolean;
+  pdfBlobUrl!: null;
+  pdfData!: any
+ 
+  showPdfViewer!: boolean;
+  @ViewChild("invoiceModal") invoiceModal !:NgxCustomModalComponent;
 
   ngOnInit(): void {
     this.syncCalendarLocale(false);
@@ -569,6 +579,34 @@ vital.innerHTML = `
   </button>`
 }
 
+if(appointment.prescriptionId){
+
+  const prescriptionBtn = document.createElement('button');
+prescriptionBtn.type = 'button';
+prescriptionBtn.className = 'btn-prescription';
+prescriptionBtn.innerHTML = `<i class="fa-solid fa-prescription"></i> <span>${this.translate.instant('RESERVATIONS.PRESCRIPTION.VIEW_BTN')}</span>`;
+prescriptionBtn.addEventListener('click', (e: MouseEvent) => {
+  e.stopPropagation();
+  e.preventDefault();
+  this.openPrescriptionModal(appointment);
+});
+
+vital.appendChild(prescriptionBtn);
+}else{
+const prescriptionBtn = document.createElement('button');
+prescriptionBtn.type = 'button';
+prescriptionBtn.className = 'btn-prescription';
+prescriptionBtn.innerHTML = `<i class="fa-solid fa-prescription"></i> <span>${this.translate.instant('RESERVATIONS.PRESCRIPTION.ADD_BTN')}</span>`;
+prescriptionBtn.addEventListener('click', (e: MouseEvent) => {
+  e.stopPropagation();
+  e.preventDefault();
+  this.openPrescriptionModal(appointment);
+});
+
+vital.appendChild(prescriptionBtn);
+}
+
+
 
 const btn = vital.querySelector('.btn-vitals') as HTMLButtonElement | null;
 if (btn) {
@@ -991,4 +1029,151 @@ submitVitals(): void {
      }
    });
 }
+isPrescriptionModalOpen = false;
+isSubmittingPrescription = false;
+selectedPrescriptionAppointment: any = null;
+
+prescriptionForm: FormGroup = this.fb.group({
+  reservationId: [null, [Validators.required, Validators.min(1)]],
+  diagnosis: ['', [Validators.required, Validators.minLength(2)]],
+  notes: ['', [Validators.maxLength(500)]],
+  medicines: this.fb.array([this.createMedicineGroup()])
+});
+
+get medicinesFormArray(): FormArray {
+  return this.prescriptionForm.get('medicines') as FormArray;
+}
+
+private createMedicineGroup(): FormGroup {
+  return this.fb.group({
+    name: [
+      '',
+      [
+        Validators.required,
+        Validators.pattern(/\S+/),
+        Validators.minLength(2),
+        Validators.maxLength(150)
+      ]
+    ],
+    dose: [
+      '',
+      [
+        Validators.required,
+        Validators.pattern(/\S+/),
+        Validators.maxLength(100)
+      ]
+    ],
+    notes: ['', Validators.maxLength(300)]
+  });
+}
+
+addMedicineRow(): void {
+  this.medicinesFormArray.push(this.createMedicineGroup());
+}
+
+removeMedicineRow(index: number): void {
+  if (this.medicinesFormArray.length > 1) {
+    this.medicinesFormArray.removeAt(index);
+  }
+}
+
+openPrescriptionModal(appointment: any): void {
+  const reservationId = appointment?.reservationId ?? appointment?.id ?? null;
+  if (!reservationId) {
+    return;
+  }
+
+  this.selectedPrescriptionAppointment = appointment;
+
+  this.medicinesFormArray.clear();
+  this.medicinesFormArray.push(this.createMedicineGroup());
+
+  this.prescriptionForm.reset({
+    reservationId,
+    diagnosis: '',
+    notes: ''
+  });
+
+  this.isPrescriptionModalOpen = true;
+}
+
+closePrescriptionModal(): void {
+  this.isPrescriptionModalOpen = false;
+  this.isSubmittingPrescription = false;
+  this.selectedPrescriptionAppointment = null;
+}
+
+hasPrescriptionError(controlName: string, errorName?: string): boolean {
+  const control = this.prescriptionForm.get(controlName);
+  if (!control || !(control.dirty || control.touched)) {
+    return false;
+  }
+  return errorName ? control.hasError(errorName) : control.invalid;
+}
+
+submitPrescription(): void {
+  if (this.prescriptionForm.invalid) {
+    this.prescriptionForm.markAllAsTouched();
+    this.medicinesFormArray.controls.forEach((ctrl) => ctrl.markAllAsTouched());
+    return;
+  }
+
+  this.isSubmittingPrescription = true;
+  const raw = this.prescriptionForm.getRawValue();
+
+  const payload = {
+    reservationId: Number(raw.reservationId),
+    diagnosis: (raw.diagnosis ?? '').trim(),
+    notes: (raw.notes ?? '').trim(),
+    medicines: (raw.medicines ?? []).map((m: any) => ({
+      name: (m.name ?? '').trim(),
+      dose: (m.dose ?? '').trim(),
+      notes: (m.notes ?? '').trim()
+    }))
+  };
+
+  this.serv.CreatePrescription(payload).subscribe({
+    next: (result:any) => {
+    this.openInvoiceModal(result.data)
+    },
+    error: () => {
+      this.isSubmittingPrescription = false;
+    }
+  });
+}
+ openInvoiceModal(invoicebytes:any) {
+    this.isLoading = true;
+    this.pdfBlobUrl = null;
+
+    // فتح المودال بتاعكم
+    if (this.invoiceModal) {
+      this.invoiceModal.open();
+    }
+
+   
+        this.isLoading = false;
+   
+
+      const binary = atob(invoicebytes);
+      const bytes = new Uint8Array(binary.length);
+
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+
+      this.pdfData = bytes;
+      this.isLoading = false;
+      
+      this.cdr.detectChanges();
+
+      requestAnimationFrame(() => {
+        this.showPdfViewer = true;
+        //this.restorePageDirection()
+        this.cdr.detectChanges();
+        
+      })
+   
+  }
+
+  
 }

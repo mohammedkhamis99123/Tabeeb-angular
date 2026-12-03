@@ -11,7 +11,8 @@ export interface Appointment {
   amount: number;
   notes?: string;
   medicalFile:number|null,
-  patientVitalId:number|null
+  patientVitalId:number|null,
+  prescriptionId:number|null
 }
 
 export interface Doctor {
@@ -56,4 +57,24 @@ export interface CreatePatientVitalPayload {
   height: number | null;
   bmi: number | null;
   notes: string | null;
+}
+
+export interface MedicineItemPayload {
+  name: string;
+  dose: string;
+  notes: string;
+}
+
+export interface AddPrescriptionPayload {
+  reservationId: number;
+  diagnosis: string;
+  notes: string;
+  medicines: MedicineItemPayload[];
+}
+export interface CalendarEventInfo {
+  reservationId: number;
+  patientName?: string;
+  doctorName?: string;
+  date?: string;
+  time?: string;
 }

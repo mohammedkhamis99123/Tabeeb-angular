@@ -18,6 +18,7 @@ import { NgApexchartsModule } from 'ng-apexcharts';
 import { ClinicDashboardComponent } from './index/index.component';
 import { ReservationsComponent } from './reservations/reservations.component';
 import { FullCalendarModule } from '@fullcalendar/angular';
+import { NgxExtendedPdfViewerModule } from 'ngx-extended-pdf-viewer';
 
 
 @NgModule({
@@ -41,7 +42,8 @@ import { FullCalendarModule } from '@fullcalendar/angular';
     NgSelectModule,
     DataTableModule,
      NgApexchartsModule,
-     FullCalendarModule
+     FullCalendarModule,
+     NgxExtendedPdfViewerModule
 ]
 })
 export class ClinicModule { }

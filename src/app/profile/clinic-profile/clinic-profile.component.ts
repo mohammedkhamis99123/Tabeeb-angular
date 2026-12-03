@@ -84,7 +84,6 @@ actRoute.paramMap.subscribe((result)=>{
 })
    this.currentUser.isLoggedIn$.subscribe((result)=>{
    this.isLogged=result;
-   alert(this.isLogged)
    }) 
   }
 

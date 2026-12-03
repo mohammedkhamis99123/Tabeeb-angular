@@ -20,7 +20,6 @@
     "PAID_AMOUNT": "المدفوع",
     "REMAIN_AMOUNT": "المتبقي"
   },
-  
   "RESERVATIONS": {
     "COMMON": {
       "MINUTES": "دقيقة",
@@ -111,6 +110,19 @@
       "customer": "المريض",
       "GENDER": "الجنس",
       "Age": "العمر"
+    },
+    "PRESCRIPTION": {
+      "ADD_BTN": "روشتة",
+      "MODAL_TITLE": "إضافة وصفة طبية",
+      "DIAGNOSIS": "التشخيص الطبي",
+      "NOTES": "ملاحظات عامة",
+      "MEDICINES": "الأدوية الموصوفة",
+      "ADD_MEDICINE": "إضافة دواء",
+      "MEDICINE_NAME": "اسم الدواء",
+      "DOSE": "الجرعة",
+      "MEDICINE_NOTES": "ملاحظات الدواء",
+      "SAVE": "حفظ وإصدار الروشتة",
+      "VIEW_BTN": "عرض الوصفة الطبيه"
     }
   },
   "PAYMENT": {
@@ -833,5 +845,8 @@
   "UpdatePassword": "حفظ كلمة المرور الجديدة",
   "redirect": "يرجى الانتظار سوف يتم توجيهك لصفحة الدفع",
   "noMedicalFile": "لا يوجد ملف",
-  "MedicalFile": "رقم الملف الطبى"
+  "MedicalFile": "رقم الملف الطبى",
+  "COMMON": {
+    "CANCEL": "الغاء"
+  }
 }

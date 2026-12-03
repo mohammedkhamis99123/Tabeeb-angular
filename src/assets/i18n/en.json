@@ -2,7 +2,6 @@
   "404": "404",
   "500": "500",
   "503": "503",
-  
   "INVOICE": {
     "TITLE": "Booking Invoice",
     "LOADING": "Loading invoice...",
@@ -20,8 +19,7 @@
     "DISCOUNT": "Discount",
     "PAID_AMOUNT": "Paid Amount",
     "REMAIN_AMOUNT": "Remaining Amount"
-  }
-,
+  },
   "PAYMENT": {
     "VERIFYING_TITLE": "Verifying payment...",
     "VERIFYING_DESC": "Please wait a moment and do not close the page until the transaction is confirmed with the payment gateway.",
@@ -131,6 +129,19 @@
       "customer": "Patient",
       "GENDER": "Gender",
       "Age": "ِAge"
+    },
+    "PRESCRIPTION": {
+      "ADD_BTN": "Prescription",
+      "MODAL_TITLE": "Add Medical Prescription",
+      "DIAGNOSIS": "Diagnosis",
+      "NOTES": "General Notes",
+      "MEDICINES": "Prescribed Medicines",
+      "ADD_MEDICINE": "Add Medicine",
+      "MEDICINE_NAME": "Medicine Name",
+      "DOSE": "Dose",
+      "MEDICINE_NOTES": "Medicine Notes",
+      "SAVE": "Save & Generate Prescription",
+      "VIEW_BTN": "View Prescription"
     }
   },
   "dashboard": "Dashboard",
@@ -834,5 +845,8 @@
   "UpdatePassword": "Update Password",
   "redirect": "Now We Will Reditrect To Payment Page",
   "noMedicalFile": "No Medical File",
-  "MedicalFile": "Medical File"
+  "MedicalFile": "Medical File",
+  "COMMON": {
+    "CANCEL": "Cancel"
+  }
 }
