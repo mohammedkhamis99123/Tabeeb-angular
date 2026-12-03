@@ -46,5 +46,10 @@ export enum Permission {
  CancelSubscription,
  RenewSubscription,
  ShowSubscriptionInvoice,
- ShowSubscriptionHistory
+ ShowSubscriptionHistory,
+  AddPrescription,
+   UpdatePrescription,
+   ViewPrescription,
+   AddPatientVital,
+   ViewPatientVital
 }

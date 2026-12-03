@@ -1085,16 +1085,54 @@ openPrescriptionModal(appointment: any): void {
 
   this.selectedPrescriptionAppointment = appointment;
 
-  this.medicinesFormArray.clear();
-  this.medicinesFormArray.push(this.createMedicineGroup());
+  if (appointment.prescriptionId) {
+    this.serv.GetPrescription(appointment.prescriptionId).subscribe({
+      next: (result: any) => {
+        if (result?.isSuccess && result.data) {
+          const data = result.data;
 
-  this.prescriptionForm.reset({
-    reservationId,
-    diagnosis: '',
-    notes: ''
-  });
+          this.medicinesFormArray.clear();
+          this.prescriptionForm.reset()
+          const meds: any[] = Array.isArray(data.medicines) ? data.medicines : [];
+           console.log(meds);
+           
+          if (meds.length > 0) {
+            debugger
+            meds.forEach((m: any) => {
+              const group = this.createMedicineGroup();
+              group.patchValue({
+                name: m.name ?? '',
+                dose: m.dose ?? '',
+                notes: m.notes ?? ''
+              });
+              this.medicinesFormArray.push(group);
+            });
+          } else {
+            this.medicinesFormArray.push(this.createMedicineGroup());
+          }
 
-  this.isPrescriptionModalOpen = true;
+          this.prescriptionForm.patchValue({
+            reservationId: data.reservationId ?? reservationId,
+            diagnosis: data.diagnosis ?? '',
+            notes: data.notes ?? ''
+          });
+
+          this.isPrescriptionModalOpen = true;
+        }
+      }
+    });
+  } else {
+    this.medicinesFormArray.clear();
+    this.medicinesFormArray.push(this.createMedicineGroup());
+
+    this.prescriptionForm.reset({
+      reservationId,
+      diagnosis: '',
+      notes: ''
+    });
+
+    this.isPrescriptionModalOpen = true;
+  }
 }
 
 closePrescriptionModal(): void {
@@ -1120,8 +1158,9 @@ submitPrescription(): void {
 
   this.isSubmittingPrescription = true;
   const raw = this.prescriptionForm.getRawValue();
+  const prescriptionId = this.selectedPrescriptionAppointment?.prescriptionId;
 
-  const payload = {
+  const payload: any = {
     reservationId: Number(raw.reservationId),
     diagnosis: (raw.diagnosis ?? '').trim(),
     notes: (raw.notes ?? '').trim(),
@@ -1132,9 +1171,26 @@ submitPrescription(): void {
     }))
   };
 
-  this.serv.CreatePrescription(payload).subscribe({
-    next: (result:any) => {
-    this.openInvoiceModal(result.data)
+  if (prescriptionId) {
+    payload.id = prescriptionId;
+  }
+
+  const request$ = prescriptionId
+    ? this.serv.UpdatePrescription(payload)
+    : this.serv.CreatePrescription(payload);
+
+  request$.subscribe({
+    next: (data: any) => {
+      this.isSubmittingPrescription = false;
+      this.closePrescriptionModal();
+      this.onDatePickerChange(this.selectedDate);
+
+       this.openInvoiceModal(data.data)
+
+      Swal.fire({
+        icon: 'success',
+        title: prescriptionId ? 'تم تحديث الروشتة بنجاح' : 'تم إصدار الروشتة بنجاح'
+      });
     },
     error: () => {
       this.isSubmittingPrescription = false;

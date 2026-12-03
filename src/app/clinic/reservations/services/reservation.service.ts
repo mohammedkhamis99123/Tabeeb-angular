@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from 'src/environments/environment.prod';
 import { AddPrescriptionPayload, CreatePatientVitalPayload } from '../models/BookingForm.model';
+import { Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
@@ -33,4 +34,11 @@ export class ReservationService {
       return this.http.post(`${environment.ServerUrl}/Prescription`,payload)
 
   }
+  GetPrescription(id: number): Observable<any> {
+  return this.http.get(`${environment.ServerUrl}/Prescription/${id}`);
+}
+
+UpdatePrescription(payload: any): Observable<any> {
+  return this.http.put(`${environment.ServerUrl}/Prescription`, payload);
+}
 }
