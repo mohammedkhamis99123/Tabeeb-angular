@@ -88,6 +88,7 @@ export class LoginComponent {
                     sessionStorage.setItem("Roles",result.data.roles.toString())
                     sessionStorage.setItem("Clinics",JSON.stringify(result.data.clinics))
                     sessionStorage.setItem("SelectedClinic",result.data.clinicID!)
+                    sessionStorage.setItem("CurrentUserName",result.data.currentUserName)
                       
                    if(result.data.redirectToChooseClinic){
                        this.router.navigateByUrl("/SelectClinic");

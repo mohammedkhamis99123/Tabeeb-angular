@@ -63,6 +63,7 @@ export class ClinicProfileComponent implements OnInit {
   store: any;
   currentPrice!: number;
   activateOnlineBooking!: boolean;
+  isLogged: boolean=false;
 
 
 
@@ -71,7 +72,7 @@ export class ClinicProfileComponent implements OnInit {
     private actRoute:ActivatedRoute,
     private router: Router,
     private authService: LoginService,
-    private currentUser:CurrentUserService,
+    protected currentUser:CurrentUserService,
     protected translate:TranslateService,
     private eRef: ElementRef,
     private appSetting:AppService,
@@ -81,10 +82,14 @@ export class ClinicProfileComponent implements OnInit {
 actRoute.paramMap.subscribe((result)=>{
   this.loadClinic( parseInt(result.get("id")!))
 })
-    
+   this.currentUser.isLoggedIn$.subscribe((result)=>{
+   this.isLogged=result;
+   alert(this.isLogged)
+   }) 
   }
 
-    currentUser$ = this.currentUser.isLoggedIn;
+  
+   
   loadClinic(id: number) {
     this.clinicProfile.getClinicProfile(id).subscribe((result:any)=>{
       this.clinic=result.data;
@@ -247,9 +252,9 @@ generateBookingDays(offers: DailyOfferDto[] = []): void {
 
   selectDoctor(doctor: ClinicDoctorDto): void {
   var jump=false;
-    this.currentUser$.asObservable().subscribe((result)=>{
+   
       
-      if(!result){
+      if(!this.isLogged){
         Swal.fire({
     icon: 'warning',
     title: 'تنبيه',
@@ -288,7 +293,7 @@ generateBookingDays(offers: DailyOfferDto[] = []): void {
     this.currentStep = 2;
   }
       
-    })
+   
     }
 
   

@@ -19,7 +19,8 @@ export interface AuthData {
   clinicID: string | null;
   doctorID: string | null;
   employeeID: string | null;
-  clinics:any[]
+  clinics:any[],
+  currentUserName:string
 }
 
 
