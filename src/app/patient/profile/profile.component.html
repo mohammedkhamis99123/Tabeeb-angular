@@ -1,0 +1,171 @@
+<div class="mx-auto max-w-4xl rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+    <div>
+      <h2 class="text-xl font-bold text-slate-900">
+        {{ 'PATIENT_PROFILE.TITLE' | translate }}
+      </h2>
+      <p class="text-sm text-slate-500">
+        {{ 'PATIENT_PROFILE.SUBTITLE' | translate }}
+      </p>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button
+        *ngIf="!isEditing"
+        type="button"
+        (click)="enableEdit()"
+        class="rounded-lg bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-700"
+      >
+        <i class="fa-solid fa-pen-to-square"></i>
+        {{ 'COMMON.EDIT' | translate }}
+      </button>
+
+      <ng-container *ngIf="isEditing">
+        <button
+          type="button"
+          (click)="cancelEdit()"
+          [disabled]="isSaving"
+          class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+        >
+          {{ 'COMMON.CANCEL' | translate }}
+        </button>
+
+        <button
+          type="button"
+          (click)="saveProfile()"
+          [disabled]="isSaving"
+          class="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"
+        >
+          {{ 'COMMON.SAVE' | translate }}
+        </button>
+      </ng-container>
+    </div>
+  </div>
+
+  <div *ngIf="isLoading" class="py-8 text-center text-slate-500">
+    {{ 'COMMON.LOADING' | translate }}
+  </div>
+
+  <form *ngIf="!isLoading" [formGroup]="profileForm" (ngSubmit)="saveProfile()" class="grid grid-cols-1 gap-4 md:grid-cols-2">
+    <!-- الاسم بالعربي -->
+   <!-- الاسم بالعربي -->
+<div>
+  <label class="mb-1 block text-sm font-medium text-slate-700">
+    {{ 'PATIENT_PROFILE.AR_NAME' | translate }} <span class="text-red-600">*</span>
+  </label>
+  <input
+    type="text"
+    formControlName="arName"
+    [class.border-red-500]="hasError('arName')"
+    class="w-full rounded-lg border border-slate-300 px-3 py-2 disabled:bg-slate-50"
+  />
+  <small *ngIf="hasError('arName', 'required')" class="mt-1 block text-xs text-red-600">
+    {{'required' | translate }}
+  </small>
+  <small *ngIf="hasError('arName', 'pattern')" class="mt-1 block text-xs text-red-600">
+    {{ 'VALIDATION.ONLY_ARABIC_ALLOWED' | translate }}
+  </small>
+  <small *ngIf="hasError('arName', 'maxlength')" class="mt-1 block text-xs text-red-600">
+    {{ 'VALIDATION.MAX_LENGTH_150' | translate }}
+  </small>
+</div>
+
+<!-- الاسم بالإنجليزي -->
+<div>
+  <label class="mb-1 block text-sm font-medium text-slate-700">
+    {{ 'PATIENT_PROFILE.EN_NAME' | translate }} <span class="text-red-600">*</span>
+  </label>
+  <input
+    type="text"
+    formControlName="enName"
+    [class.border-red-500]="hasError('enName')"
+    class="w-full rounded-lg border border-slate-300 px-3 py-2 disabled:bg-slate-50"
+  />
+  <small *ngIf="hasError('enName', 'required')" class="mt-1 block text-xs text-red-600">
+    {{ 'VALIDATION.REQUIRED' | translate }}
+  </small>
+  <small *ngIf="hasError('enName', 'pattern')" class="mt-1 block text-xs text-red-600">
+    {{ 'VALIDATION.ONLY_ENGLISH_ALLOWED' | translate }}
+  </small>
+  <small *ngIf="hasError('enName', 'maxlength')" class="mt-1 block text-xs text-red-600">
+    {{ 'VALIDATION.MAX_LENGTH_150' | translate }}
+  </small>
+</div>
+
+    <!-- رقم الجوال -->
+    <div>
+      <label class="mb-1 block text-sm font-medium text-slate-700">
+        {{ 'PATIENT_PROFILE.PHONE_NUMBER' | translate }} <span class="text-red-600">*</span>
+      </label>
+      <input
+        type="text"
+        formControlName="phoneNumber"
+        [class.border-red-500]="hasError('phoneNumber')"
+        class="w-full rounded-lg border border-slate-300 px-3 py-2 disabled:bg-slate-50"
+      />
+      <small *ngIf="hasError('phoneNumber', 'required')" class="mt-1 block text-xs text-red-600">
+        {{ 'required' | translate }}
+      </small>
+      <small *ngIf="hasError('phoneNumber', 'pattern')" class="mt-1 block text-xs text-red-600">
+        {{ 'VALIDATION.INVALID_PHONE' | translate }}
+      </small>
+    </div>
+
+    <!-- رقم الهوية -->
+    <div>
+      <label class="mb-1 block text-sm font-medium text-slate-700">
+        {{ 'PATIENT_PROFILE.IDENTITY_NUMBER' | translate }} <span class="text-red-600">*</span>
+      </label>
+      <input
+        type="text"
+        formControlName="identityNumber"
+        [class.border-red-500]="hasError('identityNumber')"
+        class="w-full rounded-lg border border-slate-300 px-3 py-2 disabled:bg-slate-50"
+      />
+      <small *ngIf="hasError('identityNumber', 'required')" class="mt-1 block text-xs text-red-600">
+        {{ 'required' | translate }}
+      </small>
+      <small *ngIf="hasError('identityNumber', 'pattern')" class="mt-1 block text-xs text-red-600">
+        {{ 'VALIDATION.INVALID_IDENTITY' | translate }}
+      </small>
+    </div>
+
+    <!-- البريد الإلكتروني -->
+    <div>
+      <label class="mb-1 block text-sm font-medium text-slate-700">
+        {{ 'PATIENT_PROFILE.EMAIL' | translate }} <span class="text-red-600">*</span>
+      </label>
+      <input
+        type="email"
+        formControlName="email"
+        [class.border-red-500]="hasError('email')"
+        class="w-full rounded-lg border border-slate-300 px-3 py-2 disabled:bg-slate-50"
+      />
+      <small *ngIf="hasError('email', 'required')" class="mt-1 block text-xs text-red-600">
+        {{ 'required' | translate }}
+      </small>
+      <small *ngIf="hasError('email', 'email')" class="mt-1 block text-xs text-red-600">
+        {{ 'VALIDATION.INVALID_EMAIL' | translate }}
+      </small>
+    </div>
+
+    <!-- العنوان -->
+    <div>
+      <label class="mb-1 block text-sm font-medium text-slate-700">
+        {{ 'PATIENT_PROFILE.ADDRESS' | translate }} <span class="text-red-600">*</span>
+      </label>
+      <input
+        type="text"
+        formControlName="address"
+        [class.border-red-500]="hasError('address')"
+        class="w-full rounded-lg border border-slate-300 px-3 py-2 disabled:bg-slate-50"
+      />
+      <small *ngIf="hasError('address', 'required') || hasError('address', 'pattern')" class="mt-1 block text-xs text-red-600">
+        {{ 'required' | translate }}
+      </small>
+      <small *ngIf="hasError('address', 'maxlength')" class="mt-1 block text-xs text-red-600">
+        {{ 'VALIDATION.MAX_LENGTH_250' | translate }}
+      </small>
+    </div>
+  </form>
+</div>

@@ -464,7 +464,7 @@ onLoginClick() {
     this.isUserMenuOpen = false;
     this.closeMobileMenu();
     // لو عندك مسار بروفايل خاص بالعيادة أو بروفايل عام عدّله هنا
-    this.router.navigate(['/profile']);
+    this.router.navigate(['/Patient/Profile']);
   }
 
   onLogoutClick() {

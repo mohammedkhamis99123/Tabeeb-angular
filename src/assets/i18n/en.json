@@ -20,6 +20,26 @@
     "PAID_AMOUNT": "Paid Amount",
     "REMAIN_AMOUNT": "Remaining Amount"
   },
+  "PATIENT_PROFILE": {
+    "TITLE": "My Profile",
+    "SUBTITLE": "View and update your personal details",
+    "AR_NAME": "Arabic Name",
+    "EN_NAME": "English Name",
+    "PHONE_NUMBER": "Phone Number",
+    "IDENTITY_NUMBER": "Identity / Iqama Number",
+    "EMAIL": "Email Address",
+    "ADDRESS": "Address",
+    "UPDATED_SUCCESS": "Profile updated successfully"
+  },
+  "VALIDATION": {
+    "INVALID_PHONE": "Invalid phone number",
+    "INVALID_IDENTITY": "Invalid identity number",
+    "INVALID_EMAIL": "Invalid email address",
+    "MAX_LENGTH_250": "Maximum 250 characters allowed",
+    "ONLY_ARABIC_ALLOWED": "Only Arabic letters are allowed",
+    "ONLY_ENGLISH_ALLOWED": "Only English letters are allowed",
+    "MAX_LENGTH_150": "Max Length 150"
+  },
   "PAYMENT": {
     "VERIFYING_TITLE": "Verifying payment...",
     "VERIFYING_DESC": "Please wait a moment and do not close the page until the transaction is confirmed with the payment gateway.",
@@ -847,6 +867,8 @@
   "noMedicalFile": "No Medical File",
   "MedicalFile": "Medical File",
   "COMMON": {
-    "CANCEL": "Cancel"
+    "CANCEL": "Cancel",
+    "EDIT": "Edit",
+    "SAVE": "Save"
   }
 }

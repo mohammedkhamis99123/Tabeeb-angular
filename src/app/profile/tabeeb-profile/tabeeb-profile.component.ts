@@ -36,12 +36,17 @@ export class TabeebProfileComponent implements OnInit {
   protected TranslateServ=inject(TranslateService)
   private route=inject(Router)
   private storeData=inject(Store<any>)
-  private currentUser=inject(CurrentUserService)
-  private loginServ=inject(LoginService)
   private eRef=inject(ElementRef)
   private appSetting=inject(AppService)
-  profile: TabeebProfileDto | null = null;
+  private currentUserServ = inject(CurrentUserService);
+  private router=inject(Router)
+
+  isLoggedIn$ = this.currentUserServ.isLoggedIn$;
+  userName$ = this.currentUserServ.getCurrentUserName();
+  userMenuOpen = false;
   mobileMenuOpen = false;
+
+  profile: TabeebProfileDto | null = null;
   isLoading = true;
   errorMessage = '';
 
@@ -477,28 +482,9 @@ get testimonials() {
     });
   }
 
-  goToLogin() {
-  const currentUrl = this.route.url; // مثال: '/clinic/profile' أو '/site/profile'
-  this.route.navigate(['/Login'], {
-    queryParams: { returnUrl: currentUrl }
-  });
-}
 
-  userMenuOpen = false;
-
-  // بنربطها مباشرة بالـ Observable من السيرفس
-  currentUser$ = this.currentUser.isLoggedIn;
 
  
-  goToProfile() {
-    this.userMenuOpen = false;
-    this.route.navigate(['/profile']); // عدّل المسار لصفحة الملف الشخصي عندك
-  }
-
-  logout() {
-    this.userMenuOpen = false;
-    this.loginServ.Logout();
-  }
 
   // قفل الدروب داون لو المستخدم ضغط في أي مكان بره الهيدر
   @HostListener('document:click', ['$event'])
@@ -536,4 +522,22 @@ get testimonials() {
         this.TranslateServ.use("ae")
       }
     }
+
+    
+goToLogin(): void {
+   this.router.navigate(['/Login'], {
+      queryParams: { returnUrl: this.router.url }
+    }); // عدّل المسار حسب صفحة اللوجن عندك
+}
+
+goToProfile(): void {
+  this.userMenuOpen = false;
+  this.router.navigate(['/Patient/Profile']); // عدّل المسار حسب صفحة البروفايل عندك
+}
+
+logout(): void {
+  this.userMenuOpen = false;
+  this.currentUserServ.logout();
+  this.router.navigate(['/Login']);
+}
 }

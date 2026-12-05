@@ -35,12 +35,7 @@ private readonly isLoggedInSubject = new BehaviorSubject<boolean>(this.hasStored
     return sessionStorage.getItem("CurrentUserName")
   }
   public logout(): void {
-    sessionStorage.removeItem('token');
-    sessionStorage.removeItem('accessToken');
-    sessionStorage.removeItem('Role');
-    sessionStorage.removeItem('Roles');
-    sessionStorage.removeItem('Permissions');
-    sessionStorage.removeItem('Clinics');
+   sessionStorage.clear()
     this.isLoggedInSubject.next(false);
   }
 

@@ -26,6 +26,12 @@ export const routes: Routes = [
          component:AppLayout,
         loadChildren:()=>import("../app/clinic/clinic.module").then(a=>a.ClinicModule)
     }
+    ,
+    {
+        path:"Patient",
+         component:AppLayout,
+        loadChildren:()=>import("../app/patient/patient.module").then(a=>a.PatientModule)
+    }
 
 
 ];

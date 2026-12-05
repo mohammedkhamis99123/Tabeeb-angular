@@ -20,6 +20,26 @@
     "PAID_AMOUNT": "المدفوع",
     "REMAIN_AMOUNT": "المتبقي"
   },
+  "PATIENT_PROFILE": {
+    "TITLE": "الملف الشخصي",
+    "SUBTITLE": "عرض وتحديث بياناتك الأساسية",
+    "AR_NAME": "الاسم بالعربية",
+    "EN_NAME": "الاسم بالإنجليزية",
+    "PHONE_NUMBER": "رقم الجوال",
+    "IDENTITY_NUMBER": "رقم الهوية / الإقامة",
+    "EMAIL": "البريد الإلكتروني",
+    "ADDRESS": "العنوان",
+    "UPDATED_SUCCESS": "تم تحديث البيانات الشخصية بنجاح"
+  },
+  "VALIDATION": {
+    "INVALID_PHONE": "رقم الجوال غير صحيح",
+    "INVALID_IDENTITY": "رقم الهوية غير صحيح",
+    "INVALID_EMAIL": "البريد الإلكتروني غير صحيح",
+    "MAX_LENGTH_250": "الحد الأقصى 250 حرف",
+    "ONLY_ARABIC_ALLOWED": "يُسمح بالحروف العربية فقط",
+    "ONLY_ENGLISH_ALLOWED": "يُسمح بالحروف الإنجليزية فقط",
+    "MAX_LENGTH_150": "اقصى طول 150"
+  },
   "RESERVATIONS": {
     "COMMON": {
       "MINUTES": "دقيقة",
@@ -847,6 +867,8 @@
   "noMedicalFile": "لا يوجد ملف",
   "MedicalFile": "رقم الملف الطبى",
   "COMMON": {
-    "CANCEL": "الغاء"
+    "CANCEL": "الغاء",
+    "EDIT": "تعديل",
+    "SAVE": "حفظ"
   }
 }

@@ -3,137 +3,158 @@
   class="min-h-screen bg-[#F7FAFF] text-[#0F294A] font-sans overflow-x-hidden selection:bg-[#0284C7] selection:text-white">
 
   <!-- 1. Navbar -->
-  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-18 flex items-center justify-between gap-4 py-4">
+<header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 h-18 flex items-center justify-between gap-4 py-4">
 
-      <!-- Brand Logo -->
-      <a href="#" class="flex items-center gap-2.5 shrink-0">
-        <div class="flex items-center justify-center overflow-hidden p-1">
-          <img
-            src="../../../assets/images/Logo.jpg"
-            [alt]="'LANDING.LOGO_ALT' | translate"
-            class="w-[95px]">
-        </div>
-      </a>
+    <!-- Brand Logo -->
+    <a href="#" class="flex items-center gap-2.5 shrink-0">
+      <div class="flex items-center justify-center overflow-hidden p-1">
+        <img
+          src="../../../assets/images/Logo.jpg"
+          [alt]="'LANDING.LOGO_ALT' | translate"
+          class="w-[95px]">
+      </div>
+    </a>
 
-      <!-- Nav Links -->
-      <nav class="hidden lg:flex items-center gap-7 text-sm font-bold text-slate-600">
-        <a href="#hero" class="text-[#0284C7] hover:text-[#0369A1] transition">{{ 'LANDING.NAV.HOME' | translate }}</a>
-        <a href="#features" class="hover:text-[#0284C7] transition">{{ 'LANDING.NAV.FEATURES' | translate }}</a>
-        <a href="#screenshots" class="hover:text-[#0284C7] transition">{{ 'LANDING.NAV.SYSTEM' | translate }}</a>
-        <a href="#clinics" class="hover:text-[#0284C7] transition">{{ 'LANDING.NAV.CLINICS' | translate }}</a>
-        <a href="#doctors" class="hover:text-[#0284C7] transition">{{ 'LANDING.NAV.DOCTORS' | translate }}</a>
-        <a href="#pricing" class="hover:text-[#0284C7] transition">{{ 'LANDING.NAV.PRICING' | translate }}</a>
-        <a href="#contact" class="hover:text-[#0284C7] transition">{{ 'LANDING.NAV.CONTACT' | translate }}</a>
-              <button
+    <!-- Nav Links -->
+    <nav class="hidden lg:flex items-center gap-7 text-sm font-bold text-slate-600">
+      <a href="#hero" class="text-[#0284C7] hover:text-[#0369A1] transition">{{ 'LANDING.NAV.HOME' | translate }}</a>
+      <a href="#features" class="hover:text-[#0284C7] transition">{{ 'LANDING.NAV.FEATURES' | translate }}</a>
+      <a href="#screenshots" class="hover:text-[#0284C7] transition">{{ 'LANDING.NAV.SYSTEM' | translate }}</a>
+      <a href="#clinics" class="hover:text-[#0284C7] transition">{{ 'LANDING.NAV.CLINICS' | translate }}</a>
+      <a href="#doctors" class="hover:text-[#0284C7] transition">{{ 'LANDING.NAV.DOCTORS' | translate }}</a>
+      <a href="#pricing" class="hover:text-[#0284C7] transition">{{ 'LANDING.NAV.PRICING' | translate }}</a>
+      <a href="#contact" class="hover:text-[#0284C7] transition">{{ 'LANDING.NAV.CONTACT' | translate }}</a>
+
+      <button
         type="button"
         class="lang-btn"
-        (click)="toggleLanguage(TranslateServ.currentLang)"
-        
-      >
+        (click)="toggleLanguage(TranslateServ.currentLang)">
         <span>🌐</span>
-        <span>{{ TranslateServ.currentLang=="en"? 'AR' : 'EN' }}</span>
+        <span>{{ TranslateServ.currentLang == 'en' ? 'AR' : 'EN' }}</span>
       </button>
-      </nav>
+    </nav>
 
-      <!-- Header Actions -->
-      <div class="flex items-center gap-2.5">
+    <!-- Header Actions -->
+    <div class="flex items-center gap-2.5">
 
-        <!-- حالة: المستخدم غير مسجل دخول -->
-        <ng-container *ngIf="!(currentUser$ | async) as user; else loggedInMenu">
-          <a
-            (click)="goToLogin()"
-            class="cursor-pointer hidden sm:inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 text-[#0284C7] border border-[#0284C7]/40 px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition">
-            <span>{{ 'LANDING.AUTH.LOGIN' | translate }}</span>
-          </a>
-
-          <a
-            href="#pricing"
-            class="inline-flex items-center gap-1.5 bg-[#0284C7] hover:bg-[#0369A1] text-white px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold shadow-sm transition">
-            <span>{{ 'LANDING.AUTH.START_NOW' | translate }}</span>
-            <span aria-hidden="true" class="ltr:rotate-180">←</span>
-          </a>
-        </ng-container>
-
-        <!-- حالة: المستخدم مسجل دخول (Dropdown) -->
-        <ng-template #loggedInMenu>
-          <div class="relative" *ngIf="(currentUser$ | async) as currentUser">
-            <button
-              type="button"
-              (click)="userMenuOpen = !userMenuOpen"
-              class="inline-flex items-center gap-2 bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200/90 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition">
-
-              <!-- أيقونة المستخدم -->
-              <span class="w-7 h-7 rounded-lg bg-[#0284C7]/10 text-[#0284C7] flex items-center justify-center">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-                </svg>
-              </span>
-
-              <!-- سهم الدروب داون -->
-              <svg
-                class="w-4 h-4 text-slate-400 transition-transform duration-200"
-                [class.rotate-180]="userMenuOpen"
-                fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
-              </svg>
-            </button>
-
-            <!-- قائمة Dropdown -->
-            <div
-              *ngIf="userMenuOpen"
-              class="absolute start-0 mt-2 w-48 bg-white rounded-2xl shadow-lg border border-slate-100 py-1.5 z-50 text-sm font-bold text-slate-700">
-
-              <button
-                type="button"
-                (click)="goToProfile()"
-                class="w-full flex items-center gap-2.5 px-4 py-2.5 text-start hover:bg-slate-50 hover:text-[#0284C7] transition">
-                <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0z"/>
-                </svg>
-                <span>{{ 'LANDING.AUTH.PROFILE' | translate }}</span>
-              </button>
-
-              <div class="my-1 border-t border-slate-100"></div>
-
-              <button
-                type="button"
-                (click)="logout()"
-                class="w-full flex items-center gap-2.5 px-4 py-2.5 text-start text-rose-600 hover:bg-rose-50 transition">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
-                </svg>
-                <span>{{ 'LANDING.AUTH.LOGOUT' | translate }}</span>
-              </button>
-            </div>
-          </div>
-        </ng-template>
-
-        <!-- زرار الموبايل منيو -->
+      <!-- حالة: المستخدم غير مسجل دخول -->
+      <ng-container *ngIf="!(isLoggedIn$ | async); else loggedInMenu">
         <button
           type="button"
-          (click)="mobileMenuOpen = !mobileMenuOpen"
-          class="lg:hidden w-10 h-10 rounded-xl border border-slate-200 flex items-center justify-center text-slate-700"
-          [attr.aria-label]="'LANDING.NAV.OPEN_MENU' | translate">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+          (click)="goToLogin()"
+          class="cursor-pointer inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 text-[#0284C7] border border-[#0284C7]/40 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/>
           </svg>
+          <span>{{ 'LANDING.AUTH.LOGIN' | translate }}</span>
         </button>
-      </div>
 
+        <a
+          href="#pricing"
+          class="hidden sm:inline-flex items-center gap-1.5 bg-[#0284C7] hover:bg-[#0369A1] text-white px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold shadow-sm transition">
+          <span>{{ 'LANDING.AUTH.START_NOW' | translate }}</span>
+          <span aria-hidden="true" class="ltr:rotate-180">←</span>
+        </a>
+      </ng-container>
+
+
+<!-- مسجل دخول: يعرض الاسم + Dropdown -->
+<ng-template #loggedInMenu>
+  <div class="relative">
+    <button
+      type="button"
+      (click)="userMenuOpen = !userMenuOpen"
+      class="inline-flex items-center gap-2 bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200/90 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition">
+      <span class="w-7 h-7 rounded-lg bg-[#0284C7]/10 text-[#0284C7] flex items-center justify-center">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+        </svg>
+      </span>
+
+      <span class="max-w-[160px] truncate">
+        {{ userName$ || ('LANDING.AUTH.PROFILE' | translate) }}
+      </span>
+
+      <svg
+        class="w-4 h-4 text-slate-400 transition-transform duration-200"
+        [class.rotate-180]="userMenuOpen"
+        fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+      </svg>
+    </button>
+
+    <div
+      *ngIf="userMenuOpen"
+      class="absolute end-0 mt-2 w-52 bg-white rounded-2xl shadow-lg border border-slate-100 py-1.5 z-50 text-sm font-bold text-slate-700">
+      <button
+        type="button"
+        (click)="goToProfile()"
+        class="w-full flex items-center gap-2.5 px-4 py-2.5 text-start hover:bg-slate-50 hover:text-[#0284C7] transition">
+        <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0z"/>
+        </svg>
+        <span>{{ 'LANDING.AUTH.PROFILE' | translate }}</span>
+      </button>
+
+      <div class="my-1 border-t border-slate-100"></div>
+
+      <button
+        type="button"
+        (click)="logout()"
+        class="w-full flex items-center gap-2.5 px-4 py-2.5 text-start text-rose-600 hover:bg-rose-50 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+        </svg>
+        <span>{{ 'LANDING.AUTH.LOGOUT' | translate }}</span>
+      </button>
+    </div>
+  </div>
+</ng-template>
+
+      <!-- زرار الموبايل منيو -->
+      <button
+        type="button"
+        (click)="mobileMenuOpen = !mobileMenuOpen"
+        class="lg:hidden w-10 h-10 rounded-xl border border-slate-200 flex items-center justify-center text-slate-700"
+        [attr.aria-label]="'LANDING.NAV.OPEN_MENU' | translate">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
     </div>
 
-    <!-- Mobile Menu -->
-    <div *ngIf="mobileMenuOpen" class="lg:hidden bg-white border-t border-slate-100 px-5 py-4 space-y-2.5 text-sm font-bold text-slate-700">
-      <a (click)="mobileMenuOpen = false" href="#hero" class="block py-1.5 hover:text-[#0284C7]">{{ 'LANDING.NAV.HOME' | translate }}</a>
-      <a (click)="mobileMenuOpen = false" href="#features" class="block py-1.5 hover:text-[#0284C7]">{{ 'LANDING.NAV.FEATURES' | translate }}</a>
-      <a (click)="mobileMenuOpen = false" href="#screenshots" class="block py-1.5 hover:text-[#0284C7]">{{ 'LANDING.NAV.SYSTEM' | translate }}</a>
-      <a (click)="mobileMenuOpen = false" href="#clinics" class="block py-1.5 hover:text-[#0284C7]">{{ 'LANDING.NAV.CLINICS' | translate }}</a>
-      <a (click)="mobileMenuOpen = false" href="#doctors" class="block py-1.5 hover:text-[#0284C7]">{{ 'LANDING.NAV.DOCTORS' | translate }}</a>
-      <a (click)="mobileMenuOpen = false" href="#pricing" class="block py-1.5 hover:text-[#0284C7]">{{ 'LANDING.NAV.PRICING' | translate }}</a>
-      <a (click)="mobileMenuOpen = false" href="#contact" class="block py-1.5 hover:text-[#0284C7]">{{ 'LANDING.NAV.CONTACT' | translate }}</a>
+  </div>
+
+  <!-- Mobile Menu -->
+  <div *ngIf="mobileMenuOpen" class="lg:hidden bg-white border-t border-slate-100 px-5 py-4 space-y-2.5 text-sm font-bold text-slate-700">
+    <a (click)="mobileMenuOpen = false" href="#hero" class="block py-1.5 hover:text-[#0284C7]">{{ 'LANDING.NAV.HOME' | translate }}</a>
+    <a (click)="mobileMenuOpen = false" href="#features" class="block py-1.5 hover:text-[#0284C7]">{{ 'LANDING.NAV.FEATURES' | translate }}</a>
+    <a (click)="mobileMenuOpen = false" href="#screenshots" class="block py-1.5 hover:text-[#0284C7]">{{ 'LANDING.NAV.SYSTEM' | translate }}</a>
+    <a (click)="mobileMenuOpen = false" href="#clinics" class="block py-1.5 hover:text-[#0284C7]">{{ 'LANDING.NAV.CLINICS' | translate }}</a>
+    <a (click)="mobileMenuOpen = false" href="#doctors" class="block py-1.5 hover:text-[#0284C7]">{{ 'LANDING.NAV.DOCTORS' | translate }}</a>
+    <a (click)="mobileMenuOpen = false" href="#pricing" class="block py-1.5 hover:text-[#0284C7]">{{ 'LANDING.NAV.PRICING' | translate }}</a>
+    <a (click)="mobileMenuOpen = false" href="#contact" class="block py-1.5 hover:text-[#0284C7]">{{ 'LANDING.NAV.CONTACT' | translate }}</a>
+
+    <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
+      <button
+        type="button"
+        class="lang-btn"
+        (click)="toggleLanguage(TranslateServ.currentLang)">
+        <span>🌐</span>
+        <span>{{ TranslateServ.currentLang == 'en' ? 'AR' : 'EN' }}</span>
+      </button>
+
+      <button
+        *ngIf="!(isLoggedIn$ | async)"
+        type="button"
+        (click)="mobileMenuOpen = false; goToLogin()"
+        class="bg-[#0284C7] text-white px-4 py-2 rounded-xl text-xs font-extrabold">
+        {{ 'LANDING.AUTH.LOGIN' | translate }}
+      </button>
     </div>
-  </header>
+  </div>
+</header>
 
   <!-- حالة التحميل / الخطأ -->
   @if (isLoading) {
