@@ -419,3 +419,6 @@ form label > span{
     max-height: inherit !important;
 }
 
+body{
+    overflow-x: hidden;
+}

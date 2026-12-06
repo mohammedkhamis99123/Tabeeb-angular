@@ -1,0 +1,227 @@
+<div class="flex justify-center flex-col panel">
+
+    <!-- Header & Search/Filters Bar -->
+    <div class="header flex justify-start md:justify-between items-start flex-col md:flex-row md:items-baseline gap-2 flex-wrap">
+        <div class="flex justify-between items-center" style="width: 100%;">
+            <h2 class="text-xl font-bold">{{ "PatientReservations" | translate }}</h2>
+        </div>
+
+        <div class="search-filter-card !py-3 !px-3.5 w-full mb-4 mt-2">
+            <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3">
+                <!-- Filters label -->
+                <span class="flex items-center gap-1.5 text-[11px] font-bold tracking-widest uppercase text-primary opacity-60 whitespace-nowrap shrink-0">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M4 6h16M7 12h10M10 18h4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    {{ "Filters" | translate }}
+                </span>
+
+                <span class="hidden sm:block w-px h-5 bg-primary/20 shrink-0"></span>
+
+                <!-- Search input (SearchTerm) -->
+                <div class="search-input-wrapper flex-1 min-w-[200px]">
+                    <span class="search-icon">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="11.5" cy="11.5" r="9.5" stroke="currentColor" stroke-width="1.5" opacity="0.5"></circle>
+                            <path d="M18.5 18.5L22 22" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+                        </svg>
+                    </span>
+                    <input
+                        type="text"
+                        [(ngModel)]="searchTerm"
+                        (keyup)="onSearch()"
+                        class="form-input w-full"
+                        [placeholder]="'search' | translate"
+                    />
+                </div>
+
+                <!-- Status Filter (ReservationStatus?) -->
+                <div class="w-full sm:w-[170px]">
+                    <select [(ngModel)]="selectedStatus" (change)="onFilterChange()" class="form-select w-full">
+                        <option [ngValue]="null">{{ "AllStatus" | translate }}</option>
+                        <option [ngValue]="ReservationStatus.Pending">{{ "Pending" | translate }}</option>
+                        <option [ngValue]="ReservationStatus.Confirmed">{{ "Confirmed" | translate }}</option>
+                        <option [ngValue]="ReservationStatus.Completed">{{ "Completed" | translate }}</option>
+                        <option [ngValue]="ReservationStatus.Canceled">{{ "Canceled" | translate }}</option>
+                    </select>
+                </div>
+
+                <!-- From Date (DateOnly?) -->
+                <div class="flex items-center gap-2 w-full sm:w-auto">
+                    <label class="text-xs font-semibold whitespace-nowrap">{{ "From" | translate }}</label>
+                    <input
+                        type="date"
+                        [(ngModel)]="fromDate"
+                        (change)="onFilterChange()"
+                        class="form-input w-full sm:w-[170px]"
+                    />
+                </div>
+
+                <!-- To Date (DateOnly?) -->
+                <div class="flex items-center gap-2 w-full sm:w-auto">
+                    <label class="text-xs font-semibold whitespace-nowrap">{{ "To" | translate }}</label>
+                    <input
+                        type="date"
+                        [(ngModel)]="toDate"
+                        (change)="onFilterChange()"
+                        class="form-input w-full sm:w-[170px]"
+                    />
+                </div>
+
+                <!-- Reset Filters -->
+                <button
+                    type="button"
+                    (click)="resetFilters()"
+                    class="btn btn-outline-secondary px-3.5 py-2 text-xs font-semibold whitespace-nowrap gap-1.5 h-[42px]">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M3 3v5h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    {{ "Reset" | translate }}
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Data Grid -->
+    <div class="datagrid" [attr.dir]="isArabic ? 'rtl' : 'ltr'">
+        <ng-datatable
+            #datatable
+            [rows]="rows"
+            [columns]="cols"
+            [sortable]="true"
+            [paginationInfo]="label.paginationInfo"
+            [noDataContent]="label.NoDataContent"
+            [totalRows]="totalCount"
+            [isServerMode]="true"
+            (changeServer)="onchange($event)"
+            skin="whitespace-nowrap bh-table-hover bh-table-striped"
+        >
+            <ng-template slot="reservationId" let-value="data">
+                <strong class="text-info flex items-center justify-center">#{{ value.reservationId }}</strong>
+            </ng-template>
+
+            <ng-template slot="clinicName" let-value="data">
+                <div class="font-semibold text-center">{{ value.clinicName || '-' }}</div>
+            </ng-template>
+
+            <ng-template slot="doctorName" let-value="data">
+                <div class="font-semibold text-center">{{ value.doctorName || '-' }}</div>
+            </ng-template>
+
+            <ng-template slot="date" let-value="data">
+                <div class="text-center">
+                    <span>{{ value.date | date:'dd MMM yyyy' }}</span>
+                    <small *ngIf="value.startTime || value.endTime" class="block text-xs text-gray-500">
+                        {{ value.startTime }} <span *ngIf="value.endTime">- {{ value.endTime }}</span>
+                    </small>
+                </div>
+            </ng-template>
+
+            <ng-template slot="amount" let-value="data">
+                <div class="text-center font-semibold">{{ value.amount }}</div>
+            </ng-template>
+
+            <ng-template slot="status" let-value="data">
+                <div class="flex items-center justify-center">
+                    <span *ngIf="value.status === ReservationStatus.Pending" class="badge bg-warning/10 text-warning px-2.5 py-1 rounded-md">
+                        {{ "Pending" | translate }}
+                    </span>
+                    <span *ngIf="value.status === ReservationStatus.Confirmed" class="badge bg-info/10 text-info px-2.5 py-1 rounded-md">
+                        {{ "Confirmed" | translate }}
+                    </span>
+                    <span *ngIf="value.status === ReservationStatus.Completed" class="badge bg-success/10 text-success px-2.5 py-1 rounded-md">
+                        {{ "Completed" | translate }}
+                    </span>
+                    <span *ngIf="value.status === ReservationStatus.Canceled" class="badge bg-danger/10 text-danger px-2.5 py-1 rounded-md">
+                        {{ "Canceled" | translate }}
+                    </span>
+                </div>
+            </ng-template>
+
+            <!-- Actions Menu -->
+            <ng-template slot="actions" let-value="data">
+                <app-row-actions-menu>
+                    <ng-template>
+                        <li class="my-2">
+                            <button
+                                type="button"
+                                (click)="openDetailsModal(value)"
+                                class="btn btn-sm btn-outline-primary w-full d-flex align-items-center justify-content-center gap-2">
+                                <i class="fa-solid fa-eye"></i>
+                                <span>{{ "Details" | translate }}</span>
+                            </button>
+                        </li>
+
+                        <li class="my-2" *ngIf="value.canBeCancelled">
+                            <button
+                                type="button"
+                                [disabled]="isCanceling"
+                                (click)="cancelReservation(value.reservationId)"
+                                class="btn btn-sm btn-outline-danger w-full d-flex align-items-center justify-content-center gap-2">
+                                <i class="fa-solid fa-ban"></i>
+                                <span>{{ "CancelReservation" | translate }}</span>
+                            </button>
+                        </li>
+                    </ng-template>
+                </app-row-actions-menu>
+            </ng-template>
+        </ng-datatable>
+    </div>
+</div>
+
+<!-- Modal تفاصيل الحجز -->
+<ngx-custom-modal
+    #DetailsModal
+    customClass="reservation-details-modal">
+
+    <ng-template #modalHeader>
+        <div class="relative flex items-center justify-between w-full">
+            <h1 class="text-lg font-bold">
+                {{ "ReservationDetails" | translate }} #{{ selectedReservation?.reservationId }}
+            </h1>
+        </div>
+    </ng-template>
+
+    <ng-template #modalBody>
+        <div *ngIf="selectedReservation" class="max-h-[80vh] overflow-y-auto px-2 space-y-4">
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-lg bg-gray-50 dark:bg-gray-800/50">
+                <div>
+                    <span class="text-xs text-gray-500 block">{{ "Clinic" | translate }}</span>
+                    <strong class="text-sm">{{ selectedReservation.clinicName || '-' }}</strong>
+                </div>
+                <div>
+                    <span class="text-xs text-gray-500 block">{{ "Doctor" | translate }}</span>
+                    <strong class="text-sm">{{ selectedReservation.doctorName || '-' }}</strong>
+                </div>
+                <div>
+                    <span class="text-xs text-gray-500 block">{{ "Date" | translate }}</span>
+                    <strong class="text-sm">{{ selectedReservation.date | date:'dd MMM yyyy' }}</strong>
+                </div>
+                <div>
+                    <span class="text-xs text-gray-500 block">{{ "Time" | translate }}</span>
+                    <strong class="text-sm">
+                        {{ selectedReservation.startTime || '-' }}
+                        <span *ngIf="selectedReservation.endTime">- {{ selectedReservation.endTime }}</span>
+                    </strong>
+                </div>
+                <div>
+                    <span class="text-xs text-gray-500 block">{{ "Amount" | translate }}</span>
+                    <strong class="text-sm">{{ selectedReservation.amount }}</strong>
+                </div>
+                <div>
+                    <span class="text-xs text-gray-500 block">{{ "Discount" | translate }}</span>
+                    <strong class="text-sm">{{ selectedReservation.dicountAmount }}</strong>
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-3 pt-4">
+                <button type="button" (click)="DetailsModal.close()" class="btn btn-outline-secondary">
+                    {{ "Close" | translate }}
+                </button>
+            </div>
+
+        </div>
+    </ng-template>
+</ngx-custom-modal>

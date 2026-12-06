@@ -1,0 +1,257 @@
+<div class="flex justify-center flex-col panel">
+
+    <!-- Header & Filters Bar -->
+    <div class="header flex justify-start md:justify-between items-start flex-col md:flex-row md:items-baseline gap-2 flex-wrap">
+        <div class="flex justify-between items-center" style="width: 100%;">
+            <h2 class="text-xl font-bold">{{ "PatientPrescriptions" | translate }}</h2>
+        </div>
+
+        <div class="search-filter-card !py-3 !px-3.5 w-full mb-4 mt-2">
+            <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3">
+                <!-- Filters label -->
+                <span class="flex items-center gap-1.5 text-[11px] font-bold tracking-widest uppercase text-primary opacity-60 whitespace-nowrap shrink-0">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M4 6h16M7 12h10M10 18h4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    {{ "Filters" | translate }}
+                </span>
+
+                <span class="hidden sm:block w-px h-5 bg-primary/20 shrink-0"></span>
+
+                <!-- From Date (DateOnly?) -->
+                <div class="flex items-center gap-2 w-full sm:w-auto">
+                    <label class="text-xs font-semibold whitespace-nowrap">{{ "From" | translate }}</label>
+                    <input
+                        type="date"
+                        [(ngModel)]="fromDate"
+                        (change)="onFilterChange()"
+                        class="form-input w-full sm:w-[175px]"
+                    />
+                </div>
+
+                <!-- To Date (DateOnly?) -->
+                <div class="flex items-center gap-2 w-full sm:w-auto">
+                    <label class="text-xs font-semibold whitespace-nowrap">{{ "To" | translate }}</label>
+                    <input
+                        type="date"
+                        [(ngModel)]="toDate"
+                        (change)="onFilterChange()"
+                        class="form-input w-full sm:w-[175px]"
+                    />
+                </div>
+
+                <!-- Reset Filters -->
+                <button
+                    type="button"
+                    (click)="resetFilters()"
+                    class="btn btn-outline-secondary px-3.5 py-2 text-xs font-semibold whitespace-nowrap gap-1.5 h-[42px]">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M3 3v5h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    {{ "Reset" | translate }}
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Data Grid -->
+    <div class="datagrid">
+        <ng-datatable
+            #datatable
+            [rows]="rows"
+            [columns]="cols"
+            [sortable]="true"
+            [paginationInfo]="label.paginationInfo"
+            [noDataContent]="label.NoDataContent"
+            [totalRows]="totalCount"
+            [isServerMode]="true"
+            (changeServer)="onchange($event)"
+            skin="whitespace-nowrap bh-table-hover bh-table-striped"
+        >
+            <ng-template slot="id" let-value="data">
+                <strong class="text-info flex items-center justify-center">{{ value.id }}</strong>
+            </ng-template>
+
+            <ng-template slot="reservationId" let-value="data">
+                <div class="font-semibold text-center">#{{ value.reservationId }}</div>
+            </ng-template>
+
+            <ng-template slot="date" let-value="data">
+                <div class="text-center">{{ value.date | date:'dd MMM yyyy' }}</div>
+            </ng-template>
+
+            <ng-template slot="diagnosis" let-value="data">
+                <div class="font-semibold text-center">{{ value.diagnosis || ('-' ) }}</div>
+            </ng-template>
+
+            <ng-template slot="medicinesCount" let-value="data">
+                <div class="flex items-center justify-center">
+                    <span class="badge bg-info/10 text-info px-2.5 py-1 rounded-md font-semibold">
+                        {{ value.medicinesCount }} {{ "Medicines" | translate }}
+                    </span>
+                </div>
+            </ng-template>
+
+            <!-- Actions Menu -->
+            <ng-template slot="actions" let-value="data">
+                <app-row-actions-menu>
+                    <ng-template>
+                        <li class="my-2">
+                            <button
+                                type="button"
+                                (click)="openDetailsModal(value)"
+                                class="btn btn-sm btn-outline-primary w-full d-flex align-items-center justify-content-center gap-2">
+                                <i class="fa-solid fa-eye"></i>
+                                <span>{{ "Details" | translate }}</span>
+                            </button>
+                        </li>
+
+                          <li class="my-2">
+                            <button
+                                type="button"
+                                (click)="openInvoiceModal(value.id)"
+                                class="btn btn-sm btn-outline-primary w-full d-flex align-items-center justify-content-center gap-2">
+                                <i class="fa-solid fa-eye"></i>
+                                <span>{{ "PDF" | translate }}</span>
+                            </button>
+                        </li>
+                    </ng-template>
+                </app-row-actions-menu>
+            </ng-template>
+        </ng-datatable>
+    </div>
+</div>
+
+
+<ngx-custom-modal
+  #invoiceModal
+  (onClose)="onModalClose()"
+  (closed)="onModalClose()"
+  customClass="invoice-modal">
+
+ <ng-template #modalBody>
+    <div class="invoice-preview" >
+
+      <div *ngIf="!isLoading"
+           class="d-flex justify-content-center align-items-center h-100">
+        <div class="spinner-border text-primary"></div>
+      </div>
+
+      <div class="invoice-pdf-container" >
+     <ngx-extended-pdf-viewer
+     
+  *ngIf="showPdfViewer && pdfData"
+  [src]="pdfData"
+  [height]="'75vh'"
+  [language]='"ar"'
+  [showToolbar]="true"
+  [textLayer]="true">
+</ngx-extended-pdf-viewer>
+       
+      </div>
+
+    </div>
+  </ng-template>
+</ngx-custom-modal>
+
+
+<!-- Modal عرض تفاصيل الروشتة والأدوية -->
+<ngx-custom-modal
+    #DetailsModal
+    customClass="prescription-details-modal">
+
+    <ng-template #modalHeader>
+        <div class="relative flex items-center justify-between w-full">
+            <h1 class="text-lg font-bold">
+                {{ "PrescriptionDetails" | translate }} #{{ selectedPrescription?.id }}
+            </h1>
+        </div>
+    </ng-template>
+
+    <ng-template #modalBody>
+        <div *ngIf="selectedPrescription" class="max-h-[80vh] overflow-y-auto px-2 space-y-4">
+
+            <!-- Summary Info -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3 rounded-lg bg-gray-50 dark:bg-gray-800/50">
+                <div>
+                    <span class="text-xs text-gray-500 block">{{ "ReservationId" | translate }}</span>
+                    <strong class="text-sm">#{{ selectedPrescription.reservationId }}</strong>
+                </div>
+                <div>
+                    <span class="text-xs text-gray-500 block">{{ "Date" | translate }}</span>
+                    <strong class="text-sm">{{ selectedPrescription.date | date:'dd MMM yyyy' }}</strong>
+                </div>
+                <div>
+                    <span class="text-xs text-gray-500 block">{{ "MedicinesCount" | translate }}</span>
+                    <strong class="text-sm">{{ selectedPrescription.medicinesCount }}</strong>
+                </div>
+            </div>
+
+            <!-- Diagnosis -->
+            <div>
+                <label class="block text-xs font-bold uppercase text-gray-500 mb-1">
+                    {{ "Diagnosis" | translate }}
+                </label>
+                <div class="p-3 rounded-md border border-gray-200 dark:border-gray-700 text-sm">
+                    {{ selectedPrescription.diagnosis || ('NoDiagnosis' | translate) }}
+                </div>
+            </div>
+
+            <!-- Notes -->
+            <div *ngIf="selectedPrescription.notes">
+                <label class="block text-xs font-bold uppercase text-gray-500 mb-1">
+                    {{ "Notes" | translate }}
+                </label>
+                <div class="p-3 rounded-md border border-gray-200 dark:border-gray-700 text-sm">
+                    {{ selectedPrescription.notes }}
+                </div>
+            </div>
+
+            <!-- Medicines List -->
+            <div>
+                <label class="block text-xs font-bold uppercase text-gray-500 mb-2">
+                    {{ "Medicines" | translate }} ({{ selectedPrescription.medicines?.length || 0 }})
+                </label>
+
+                <div *ngIf="selectedPrescription.medicines?.length; else noMedicines" class="overflow-x-auto">
+                    <table class="w-full text-sm border border-gray-200 dark:border-gray-700 rounded-md">
+                        <thead class="bg-gray-100 dark:bg-gray-800">
+                            <tr>
+                                <th class="p-2.5 text-start">#</th>
+                                <th class="p-2.5 text-start">{{ "MedicineName" | translate }}</th>
+                                <th class="p-2.5 text-start">{{ "Dose" | translate }}</th>
+                                <th class="p-2.5 text-start">{{ "Notes" | translate }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let med of selectedPrescription.medicines; let idx = index" class="border-t border-gray-200 dark:border-gray-700">
+                                <td class="p-2.5">{{ idx + 1 }}</td>
+                                <td class="p-2.5 font-semibold">{{ med.name }}</td>
+                                <td class="p-2.5">{{ med.dose || '-' }}</td>
+                                <td class="p-2.5">{{ med.notes || '-' }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <ng-template #noMedicines>
+                    <div class="text-center py-4 text-sm text-gray-500">
+                        {{ "NoMedicinesFound" | translate }}
+                    </div>
+                </ng-template>
+            </div>
+
+            <!-- Close Button -->
+            <div class="flex justify-end gap-3 pt-4">
+                <button type="button" (click)="DetailsModal.close()" class="btn btn-outline-secondary">
+                    {{ "Close" | translate }}
+                </button>
+            </div>
+
+        </div>
+    </ng-template>
+</ngx-custom-modal>
+
+
+

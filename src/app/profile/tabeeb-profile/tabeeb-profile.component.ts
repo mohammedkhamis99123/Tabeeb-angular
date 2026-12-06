@@ -527,12 +527,12 @@ get testimonials() {
 goToLogin(): void {
    this.router.navigate(['/Login'], {
       queryParams: { returnUrl: this.router.url }
-    }); // عدّل المسار حسب صفحة اللوجن عندك
+    }); 
 }
 
 goToProfile(): void {
   this.userMenuOpen = false;
-  this.router.navigate(['/Patient/Profile']); // عدّل المسار حسب صفحة البروفايل عندك
+  this.router.navigate(['/Patient/Profile']); 
 }
 
 logout(): void {

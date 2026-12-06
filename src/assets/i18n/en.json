@@ -2,6 +2,22 @@
   "404": "404",
   "500": "500",
   "503": "503",
+  "From": "From Date",
+  "To": "To Date",
+  "Medicines": "Medicines",
+  "Details": "View Details",
+  "PDF": "View Prescription PDF",
+  "PrescriptionDetails": "Prescription Details",
+  "ReservationId": "Reservation ID",
+  "Date": "Date",
+  "MedicinesCount": "Medicines Count",
+  "Diagnosis": "Diagnosis",
+  "NoDiagnosis": "No diagnosis recorded",
+  "Notes": "Notes",
+  "MedicineName": "Medicine Name",
+  "Dose": "Dosage",
+  "NoMedicinesFound": "No medicines found in this prescription",
+  "Close": "Close",
   "INVOICE": {
     "TITLE": "Booking Invoice",
     "LOADING": "Loading invoice...",
@@ -870,5 +886,7 @@
     "CANCEL": "Cancel",
     "EDIT": "Edit",
     "SAVE": "Save"
-  }
+  },
+  "PatientPrescriptions": "My Prescriptions",
+  "reservationId": "Reservation Id"
 }
