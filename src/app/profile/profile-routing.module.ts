@@ -22,7 +22,7 @@ const routes: Routes = [
   }
 ,
 {
-  path:"evaluation",
+  path:"Evaluation/:id",
   component:PrescriptionRatingComponent
 },
 {

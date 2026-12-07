@@ -1,6 +1,9 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, ViewChild } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
-import { GetCustomerReservationsParams, PatientReservationsService, ReservationDto, ReservationStatus } from './services/patient-reservations.service';
+import {  PatientReservationsService } from './services/patient-reservations.service';
+import { ReservationStatus } from 'src/app/common/enums/ReservationStatus.enum';
+import { GetCustomerReservationsParams, ReservationDto } from './models/Patient-Reservations.model';
+import { NgxCustomModalComponent } from 'ngx-custom-modal';
 
 
 @Component({
@@ -12,10 +15,14 @@ export class PatientReservationsComponent implements OnInit {
   @ViewChild('DetailsModal') detailsModal: any;
 
   ReservationStatus = ReservationStatus;
-
+   isLoading!: boolean;
+    pdfBlobUrl!: null;
+    pdfData!: any
+   
+    showPdfViewer!: boolean;
+    @ViewChild("invoiceModal") invoiceModal !:NgxCustomModalComponent;
   rows: ReservationDto[] = [];
   totalCount = 0;
-  isLoading = false;
   isCanceling = false;
 
   // Filters matching GetCustomerReservations
@@ -27,11 +34,11 @@ export class PatientReservationsComponent implements OnInit {
   private searchTimeout: any = null;
 
   queryParams: GetCustomerReservationsParams = {
-    page: 1,
-    pageSize: 10,
-    sortBy: 'Date',
-    sortOrder: 'desc',
-    searchTerm: null,
+    Page: 1,
+    PageSize: 10,
+    SortBy: 'Date',
+    SortOrder: 'desc',
+    SearchTerm: null,
     reservationStatus: null,
     from: null,
     to: null
@@ -56,7 +63,9 @@ export class PatientReservationsComponent implements OnInit {
 
   constructor(
     private reservationsService: PatientReservationsService,
-    public translate: TranslateService
+    public translate: TranslateService,
+    private cdr:ChangeDetectorRef
+
   ) {}
 
   ngOnInit(): void {
@@ -69,15 +78,15 @@ export class PatientReservationsComponent implements OnInit {
 
   loadReservations(): void {
     this.isLoading = true;
-    this.queryParams.searchTerm = this.searchTerm?.trim() ? this.searchTerm.trim() : null;
+    this.queryParams.SearchTerm = this.searchTerm?.trim() ? this.searchTerm.trim() : null;
     this.queryParams.reservationStatus = this.selectedStatus ?? null;
     this.queryParams.from = this.fromDate || null;
     this.queryParams.to = this.toDate || null;
 
     this.reservationsService.getCustomerReservations(this.queryParams).subscribe({
       next: (res) => {
-        this.rows = res.items || [];
-        this.totalCount = res.totalCount || 0;
+        this.rows = res.data.items || [];
+        this.totalCount = res.data.totalCount || 0;
         this.isLoading = false;
       },
       error: () => {
@@ -91,13 +100,13 @@ export class PatientReservationsComponent implements OnInit {
   onSearch(): void {
     clearTimeout(this.searchTimeout);
     this.searchTimeout = setTimeout(() => {
-      this.queryParams.page = 1;
+      this.queryParams.Page = 1;
       this.loadReservations();
     }, 350);
   }
 
   onFilterChange(): void {
-    this.queryParams.page = 1;
+    this.queryParams.Page = 1;
     this.loadReservations();
   }
 
@@ -107,8 +116,8 @@ export class PatientReservationsComponent implements OnInit {
     this.fromDate = null;
     this.toDate = null;
 
-    this.queryParams.page = 1;
-    this.queryParams.searchTerm = null;
+    this.queryParams.Page = 1;
+    this.queryParams.SearchTerm = null;
     this.queryParams.reservationStatus = null;
     this.queryParams.from = null;
     this.queryParams.to = null;
@@ -117,12 +126,12 @@ export class PatientReservationsComponent implements OnInit {
   }
 
   onchange(event: any): void {
-    this.queryParams.page = event?.current_page ?? this.queryParams.page;
-    this.queryParams.pageSize = event?.pagesize ?? this.queryParams.pageSize;
+    this.queryParams.Page = event?.current_page ?? this.queryParams.Page;
+    this.queryParams.PageSize = event?.pagesize ?? this.queryParams.PageSize;
 
     if (event?.sort_column) {
-      this.queryParams.sortBy = this.mapSortColumn(event.sort_column);
-      this.queryParams.sortOrder = event.sort_direction === 'desc' ? 'desc' : 'asc';
+      this.queryParams.SortBy = this.mapSortColumn(event.sort_column);
+      this.queryParams.SortOrder = event.sort_direction === 'desc' ? 'desc' : 'asc';
     }
 
     this.loadReservations();
@@ -158,5 +167,42 @@ export class PatientReservationsComponent implements OnInit {
         this.isCanceling = false;
       }
     });
+  }
+  ShowInvoice(reservationId:number){
+  this.isLoading = true;
+    this.pdfBlobUrl = null;
+
+    if (this.invoiceModal) {
+      this.invoiceModal.open();
+    }
+
+
+    this.reservationsService.ShowReservationInvoice(reservationId).subscribe((result)=>{
+      if(result.isSuccess){
+ 
+   
+        this.isLoading = false;
+   
+
+      const binary = atob(result.data);
+      const bytes = new Uint8Array(binary.length);
+
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+
+      this.pdfData = bytes;
+      this.isLoading = false;
+      
+      this.cdr.detectChanges();
+
+      requestAnimationFrame(() => {
+        this.showPdfViewer = true;
+        //this.restorePageDirection()
+        this.cdr.detectChanges();
+        
+      })
+      }
+    })
   }
 }

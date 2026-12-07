@@ -2,6 +2,21 @@
   "404": "أربعة مائة وأربعة",
   "500": "خمسة مائة",
   "503": "خمسة مائة وثلاثة",
+  
+  "PatientReservations": "حجوزات المريض",
+
+  "expired": "منتهي",
+
+  "Completed": "مكتمل",
+
+  "CancelReservation": "إلغاء الحجز",
+  "ReservationDetails": "تفاصيل الحجز",
+
+  "Time": "الوقت",
+  "Amount": "المبلغ",
+  "Discount": "الخصم",
+
+
   "From": "من تاريخ",
   "To": "إلى تاريخ",
   "Medicines": "الأدوية",

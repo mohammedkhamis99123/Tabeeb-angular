@@ -2,49 +2,13 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
+import { IGenericResponse } from 'src/app/common/models/IGenericReponse';
+import { ReservationStatus } from 'src/app/common/enums/ReservationStatus.enum';
+import { GetCustomerReservationsParams, ReservationDto } from '../models/Patient-Reservations.model';
 
 // عدّل القيم لتطابق Tabeeb.Domain.Enums.ReservationStatus في الـ Backend
-export enum ReservationStatus {
-  Pending = 1,
-  Confirmed = 2,
-  Completed = 3,
-  Canceled = 4
-}
 
-export interface ReservationDto {
-  reservationId: number;
-  clinicName?: string | null;
-  doctorName?: string | null;
-  date: string; // DateOnly -> "yyyy-MM-dd"
-  startTime?: string | null;
-  endTime?: string | null;
-  status: ReservationStatus | number;
-  paymentStatus?: number | string | null;
-  amount: number;
-  dicountAmount: number;
-  reservationSource?: number | string | null;
-  canBeCancelled: boolean;
-}
 
-export interface PaginatedList<T> {
-  items: T[];
-  pageNumber: number;
-  totalPages: number;
-  totalCount: number;
-  hasPreviousPage: boolean;
-  hasNextPage: boolean;
-}
-
-export interface GetCustomerReservationsParams {
-  page?: number;
-  pageSize?: number;
-  sortBy?: string;
-  sortOrder?: string; // 'asc' | 'desc'
-  searchTerm?: string | null;
-  reservationStatus?: number | null;
-  from?: string | null; // yyyy-MM-dd
-  to?: string | null;   // yyyy-MM-dd
-}
 
 @Injectable({
   providedIn: 'root'
@@ -55,19 +19,19 @@ export class PatientReservationsService {
 
   constructor(private http: HttpClient) {}
 
-  getCustomerReservations(params: GetCustomerReservationsParams): Observable<PaginatedList<ReservationDto>> {
+  getCustomerReservations(params: GetCustomerReservationsParams): Observable<IGenericResponse<ReservationDto[]>> {
     let httpParams = new HttpParams()
-      .set('Page', (params.page ?? 1).toString())
-      .set('PageSize', (params.pageSize ?? 10).toString());
+      .set('Page', (params.Page ?? 1).toString())
+      .set('PageSize', (params.PageSize ?? 10).toString());
 
-    if (params.sortBy) {
-      httpParams = httpParams.set('SortBy', params.sortBy);
+    if (params.SortBy) {
+      httpParams = httpParams.set('SortBy', params.SortBy);
     }
-    if (params.sortOrder) {
-      httpParams = httpParams.set('SortOrder', params.sortOrder);
+    if (params.SortOrder) {
+      httpParams = httpParams.set('SortOrder', params.SortOrder);
     }
-    if (params.searchTerm && params.searchTerm.trim() !== '') {
-      httpParams = httpParams.set('SearchTerm', params.searchTerm.trim());
+    if (params.SearchTerm && params.SearchTerm.trim() !== '') {
+      httpParams = httpParams.set('SearchTerm', params.SearchTerm.trim());
     }
     if (params.reservationStatus !== null && params.reservationStatus !== undefined) {
       httpParams = httpParams.set('ReservationStatus', params.reservationStatus.toString());
@@ -79,10 +43,15 @@ export class PatientReservationsService {
       httpParams = httpParams.set('To', params.to);
     }
 
-    return this.http.get<PaginatedList<ReservationDto>>(`${this.baseUrl}/Reservations`, { params: httpParams });
+    return this.http.get<IGenericResponse<ReservationDto[]>>(`${this.baseUrl}/Reservations`, { params: httpParams });
   }
 
   cancelReservation(reservationId: number): Observable<any> {
-    return this.http.post(`${this.baseUrl}/${reservationId}/cancel`, {});
+
+    return this.http.post(`${environment.ServerUrl}Reservation/Cancel`, {ReservationId:reservationId});
+  }
+
+    ShowReservationInvoice(reservationId: number): Observable<any> {
+    return this.http.get(`${environment.ServerUrl}Reservation/GetInvoiceFile/${reservationId}`);
   }
 }

@@ -18,6 +18,18 @@
   "Dose": "Dosage",
   "NoMedicinesFound": "No medicines found in this prescription",
   "Close": "Close",
+  "PatientReservations": "Patient Reservations",
+
+  "expired": "Expired",
+
+  "Completed": "Completed",
+
+  "CancelReservation": "Cancel Reservation",
+  "ReservationDetails": "Reservation Details",
+
+  "Time": "Time",
+  "Amount": "Amount",
+  "Discount": "Discount",
   "INVOICE": {
     "TITLE": "Booking Invoice",
     "LOADING": "Loading invoice...",

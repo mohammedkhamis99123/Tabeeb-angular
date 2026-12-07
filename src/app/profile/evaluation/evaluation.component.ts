@@ -5,25 +5,10 @@ import { ActivatedRoute } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
+import { PrescriptionRatingInfo, QuickTag, SubmitPrescriptionRatingPayload } from './models/SubmitPrescriptionRatingPayload.model';
+import { EvaluationService } from './services/evaluation.service';
 
-export interface QuickTag {
-  id: string;
-  label: string;
-}
 
-export interface PrescriptionRatingInfo {
-  prescriptionCode: string;
-  doctorName: string;
-  clinicName: string;
-  visitDate: string;
-}
-
-export interface SubmitPrescriptionRatingPayload {
-  tokenOrId: string;
-  rating: number;
-  tags: string[];
-  comment: string | null;
-}
 
 @Component({
   selector: 'app-prescription-rating',
@@ -35,6 +20,7 @@ export class PrescriptionRatingComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly http = inject(HttpClient);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly serv=inject(EvaluationService)
 
   // استبدل هذا المسار بمسار الـ API الفعلي عندك
   private readonly apiBaseUrl = '/api/prescription-ratings';
@@ -71,7 +57,7 @@ export class PrescriptionRatingComponent implements OnInit {
     this.route.paramMap
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((params) => {
-        const id = params.get('token') || params.get('id') || '';
+        const id =  params.get('id') || '';
         this.tokenOrId = id;
 
         if (this.tokenOrId) {
@@ -125,15 +111,12 @@ export class PrescriptionRatingComponent implements OnInit {
     this.errorMessage = '';
 
     const payload: SubmitPrescriptionRatingPayload = {
-      tokenOrId: this.tokenOrId,
-      rating: this.selectedRating,
-      tags: [...this.selectedTags],
-      comment: this.comment.trim() ? this.comment.trim() : null
+      reservationId: this.tokenOrId,
+      rate: this.selectedRating,
+      notes: this.comment.trim() ? this.comment.trim() : null
     };
 
-    this.http
-      .post<void>(`${this.apiBaseUrl}`, payload)
-      .pipe(
+      this.serv.SaveRating(payload).pipe(
         finalize(() => (this.isSubmitting = false)),
         takeUntilDestroyed(this.destroyRef)
       )
